@@ -78,7 +78,6 @@ function montar() {
         initialEntries={[
           '/entregas-fallidas/despacho-1?incidencia=incidencia-2&origen=pagina%3D3%26tamanoPagina%3D10%26motivo%3DNO_INTENTADO',
         ]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Routes>
           <Route path="/entregas-fallidas/:idDespacho" element={<PaginaDetalleIncidencia />} />

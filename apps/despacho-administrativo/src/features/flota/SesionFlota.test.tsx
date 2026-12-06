@@ -47,7 +47,7 @@ for (const escenario of escenarios) {
   const montar = () =>
     render(
       <MantineProvider theme={tema} env="test">
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           {escenario.tipo === 'repartidores' ? <PaginaRepartidores /> : <PaginaFurgonetas />}
         </MemoryRouter>
       </MantineProvider>,

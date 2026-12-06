@@ -61,7 +61,6 @@ function montar(ruta: string) {
     <MantineProvider theme={tema}>
       <MemoryRouter
         initialEntries={[ruta]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Routes>
           <Route path="/zonas" element={<PaginaZonas />} />

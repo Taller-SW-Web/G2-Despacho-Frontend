@@ -53,7 +53,6 @@ function montar(ruta = '/distritos') {
     <MantineProvider theme={tema}>
       <MemoryRouter
         initialEntries={[ruta]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Routes>
           <Route path="/zonas" element={<h1>Zonas de cobertura</h1>} />

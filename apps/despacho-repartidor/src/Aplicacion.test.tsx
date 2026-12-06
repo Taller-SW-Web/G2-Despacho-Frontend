@@ -288,6 +288,7 @@ describe('cierre y resumen', () => {
       await screen.findByText(/3 despachos quedarán como No intentado y pasarás a Fuera de turno/),
     ).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Sí, cerrar jornada' }));
+    expect(await screen.findByRole('heading', { name: 'Resumen de jornada' })).toBeInTheDocument();
     expect(await screen.findByText('Paquetes a devolver al centro')).toBeInTheDocument();
     expect(vi.mocked(puerto.cerrarJornada).mock.calls[0][1]).toMatch(UUID_V4);
     expect(screen.getAllByText('No intentado')).toHaveLength(3);
