@@ -2,6 +2,24 @@
 
 Los cambios de cada entrega se consolidan al preparar una línea base en `main`, según la [guía de contribución](https://github.com/Taller-SW-Web/G2-Despacho-Specs/blob/main/CONTRIBUTING.md). Los tags se crean sobre los commits de entrega aprobados.
 
+## 0.3.0 — 2026-12-05
+
+Línea base previa al Hito 6. La fecha identifica la preparación del corte.
+La revisión de referencia de los contratos y diagramas es [G2-Despacho-Specs `main` en `b6db9c0`](https://github.com/Taller-SW-Web/G2-Despacho-Specs/tree/b6db9c043d5218b45dd6bf027f5d7ad901f578eb).
+
+### Añadido
+
+- F-01: administración de distritos, vista de tabla y mapa, importación de geometrías y selección geográfica en el formulario de zonas.
+- F-02: acción para adelantar a hoy un despacho futuro pendiente.
+- F-03/F-06: consulta de despachos pendientes de jornadas anteriores en Mi Ruta y aviso administrativo de jornadas anteriores sin cerrar.
+- F-04: opción para reenviar a Ventas una comunicación en `ENVIO_FALLIDO`.
+- CI/CD: análisis estático con CodeQL, auditoría de dependencias, verificación de firmas de npm y escaneo de secretos.
+
+### Cambiado
+
+- F-05/F-06: mejoras de lectura en catálogos y formularios de flota, y reorganización de filtros, indicadores y detalles de jornadas.
+- La apertura de jornada muestra el motivo del conflicto y ayuda a identificar la jornada que lo causa.
+
 ## 0.2.0 — 2026-11-09
 
 La fecha identifica la preparación del corte.
