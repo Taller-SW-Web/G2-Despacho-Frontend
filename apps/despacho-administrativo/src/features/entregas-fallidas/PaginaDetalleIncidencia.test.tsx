@@ -74,7 +74,6 @@ function montar(ruta = '/entregas-fallidas/despacho-1', destinos: DestinosDetall
     <MantineProvider theme={tema} env="test">
       <MemoryRouter
         initialEntries={[ruta]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <Link to="/entregas-fallidas/despacho-2">Otro despacho</Link>
         <Routes>

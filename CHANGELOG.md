@@ -20,6 +20,10 @@ La revisión de referencia de los contratos y diagramas es [G2-Despacho-Specs `m
 - F-05/F-06: mejoras de lectura en catálogos y formularios de flota, y reorganización de filtros, indicadores y detalles de jornadas.
 - La apertura de jornada muestra el motivo del conflicto y ayuda a identificar la jornada que lo causa.
 
+### Corregido
+
+- Administración y Repartidor actualizan React Router a 7.18.7 para corregir los avisos de seguridad de la auditoría npm.
+
 ## 0.2.0 — 2026-11-09
 
 La fecha identifica la preparación del corte.

@@ -91,7 +91,6 @@ function montar(ruta = '/entregas-fallidas') {
     <MantineProvider theme={tema}>
       <MemoryRouter
         initialEntries={[ruta]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <PaginaEntregasFallidas />
         <Ubicacion />

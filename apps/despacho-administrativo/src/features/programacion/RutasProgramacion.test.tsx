@@ -79,7 +79,7 @@ beforeEach(() => {
 function montar() {
   return render(
     <MantineProvider theme={tema}>
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <PaginaProgramacion />
       </MemoryRouter>
     </MantineProvider>,
