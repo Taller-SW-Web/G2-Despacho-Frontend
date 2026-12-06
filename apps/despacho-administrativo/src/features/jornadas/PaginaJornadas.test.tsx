@@ -27,7 +27,6 @@ function montar(consulta = '') {
     <MantineProvider theme={tema} env="test">
       <MemoryRouter
         initialEntries={['/jornadas' + consulta]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <PaginaJornadas />
       </MemoryRouter>

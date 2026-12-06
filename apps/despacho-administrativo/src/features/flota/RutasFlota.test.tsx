@@ -48,7 +48,6 @@ it.each([
         <SesionProveedor>
           <MemoryRouter
             initialEntries={[ruta]}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           >
             <Aplicacion />
           </MemoryRouter>

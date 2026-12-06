@@ -42,7 +42,6 @@ function montar(tipo: 'repartidores' | 'furgonetas' = 'repartidores', consulta =
     <MantineProvider theme={tema} env="test">
       <MemoryRouter
         initialEntries={[`/${tipo}${consulta}`]}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         {tipo === 'repartidores' ? <PaginaRepartidores /> : <PaginaFurgonetas />}
         <Ubicacion />

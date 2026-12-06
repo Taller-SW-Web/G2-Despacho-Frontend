@@ -95,6 +95,30 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it('muestra pendientes anteriores separados y sin acciones cuando hoy no hay jornada', async () => {
+  iniciarSesionGuardada();
+  const puerto = espiar(crearOperacionDemo());
+  vi.mocked(puerto.consultarRuta).mockResolvedValue({
+    idJornada: null,
+    fecha: '2026-11-26',
+    estadoOperativo: 'FUERA_DE_TURNO',
+    despachos: [],
+  });
+  vi.mocked(puerto.consultarPendientesAnteriores).mockResolvedValue([
+    {
+      idDespacho: '00000000-0000-4000-8000-000000009501',
+      codigoRastreoInterno: 'TRK-F06-001',
+      fecha: '2026-11-24',
+      estado: 'ASIGNADO',
+    },
+  ]);
+  montar('/repartidor/ruta', puerto);
+  const bandeja = await screen.findByRole('region', { name: 'Pendientes de regularización' });
+  expect(bandeja).toHaveTextContent('TRK-F06-001 · 24/11/2026 · Asignado');
+  expect(bandeja.querySelector('button, a')).toBeNull();
+  expect(screen.getByText(/No tienes una jornada activa para hoy/)).toBeVisible();
+});
+
 describe('acceso', () => {
   it('sin sesión lleva al ingreso y, con credenciales válidas, abre la ruta', async () => {
     const usuario = userEvent.setup();
@@ -264,6 +288,7 @@ describe('cierre y resumen', () => {
       await screen.findByText(/3 despachos quedarán como No intentado y pasarás a Fuera de turno/),
     ).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Sí, cerrar jornada' }));
+    expect(await screen.findByRole('heading', { name: 'Resumen de jornada' })).toBeInTheDocument();
     expect(await screen.findByText('Paquetes a devolver al centro')).toBeInTheDocument();
     expect(vi.mocked(puerto.cerrarJornada).mock.calls[0][1]).toMatch(UUID_V4);
     expect(screen.getAllByText('No intentado')).toHaveLength(3);
