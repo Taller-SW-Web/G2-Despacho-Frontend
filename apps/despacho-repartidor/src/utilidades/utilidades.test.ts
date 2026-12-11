@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claveDeIntencion, generarUuidV4, liberarClave } from './claves';
-import { etiquetaIntento, formatearFecha, formatearHora, intentoEnCurso } from './formato';
+import {
+  etiquetaIntento,
+  formatearFecha,
+  formatearHora,
+  intentoEnCurso,
+  saludoRuta,
+} from './formato';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -48,5 +54,17 @@ describe('formato', () => {
     expect(intentoEnCurso(0, 'ENTREGADO')).toBe(1);
     expect(etiquetaIntento(0, 2, 'ASIGNADO')).toBe('Intento 1 de 2');
     expect(etiquetaIntento(0, null, 'ASIGNADO')).toBe('Intento 1');
+  });
+});
+
+describe('saludo de Mi ruta', () => {
+  // 2026-10-05 15:00 UTC = lunes 5 de octubre, 10:00 en Lima.
+  const lunes = new Date('2026-10-05T15:00:00Z');
+  it('usa el primer nombre y la fecha de Lima', () => {
+    expect(saludoRuta('Kevin Huamán Torres', lunes)).toBe('Hola, Kevin · Lunes 5 de octubre');
+  });
+  it('omite el nombre cuando la sesión solo tiene un correo', () => {
+    expect(saludoRuta('kevin@despacho.pe', lunes)).toBe('Hola · Lunes 5 de octubre');
+    expect(saludoRuta(null, lunes)).toBe('Hola · Lunes 5 de octubre');
   });
 });

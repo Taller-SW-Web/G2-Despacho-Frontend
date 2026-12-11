@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
-import { ActionIcon, Group, Skeleton, Stack } from '@mantine/core';
+import { useState, type ReactNode } from 'react';
+import { ActionIcon, Button, Group, Skeleton, Stack } from '@mantine/core';
 import { useSesion } from '../sesion/SesionProveedor';
-import { IconChartBar, IconLogout2, IconRoute } from '@tabler/icons-react';
+import { IconChartBar, IconDoorExit, IconLogout, IconRoute } from '@tabler/icons-react';
 import {
   EstadoVista,
   FranjaEstado,
+  ModalConfirmacion,
   ShellRepartidor,
   type DestinoRepartidor,
 } from '@despacho/componentes-compartidos';
@@ -29,9 +30,56 @@ export const destinos: DestinoRepartidor[] = [
     id: 'cierre',
     ruta: '/repartidor/cierre',
     titulo: 'Cerrar jornada',
-    icono: <IconLogout2 size={24} aria-hidden="true" />,
+    // §8: Cerrar jornada usa IconDoorExit; IconLogout queda reservado para cerrar sesión.
+    icono: <IconDoorExit size={24} aria-hidden="true" />,
   },
 ];
+
+/**
+ * Cerrar sesión con confirmación (Nielsen H5 y H3): un toque accidental en plena ruta
+ * no debe expulsar al repartidor. La jornada no se cierra al salir.
+ */
+export function BotonCerrarSesion({ variante }: { variante: 'icono' | 'boton' }) {
+  const { cerrar } = useSesion();
+  const [confirmando, establecerConfirmando] = useState(false);
+  return (
+    <>
+      {variante === 'icono' ? (
+        <ActionIcon
+          size={44}
+          variant="transparent"
+          color="white"
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          onClick={() => establecerConfirmando(true)}
+        >
+          <IconLogout size={22} aria-hidden="true" />
+        </ActionIcon>
+      ) : (
+        <Button
+          variant="subtle"
+          color="gray"
+          size="lg"
+          leftSection={<IconLogout size={20} />}
+          onClick={() => establecerConfirmando(true)}
+        >
+          Cerrar sesión
+        </Button>
+      )}
+      <ModalConfirmacion
+        abierto={confirmando}
+        titulo="¿Cerrar sesión?"
+        descripcion="Tu jornada sigue activa y tus despachos se conservan. Para volver a ver tu ruta tendrás que ingresar de nuevo."
+        etiquetaConfirmar="Cerrar sesión"
+        alConfirmar={() => {
+          establecerConfirmando(false);
+          cerrar('manual');
+        }}
+        alCancelar={() => establecerConfirmando(false)}
+      />
+    </>
+  );
+}
 
 type PropiedadesPantalla = {
   titulo: string;
@@ -58,7 +106,6 @@ export function Pantalla({
 }: PropiedadesPantalla) {
   const navigate = useNavigate();
   const enLinea = useConexion();
-  const { cerrar } = useSesion();
   return (
     <ShellRepartidor
       titulo={titulo}
@@ -70,16 +117,8 @@ export function Pantalla({
       accionEncabezado={
         <Group gap={4} wrap="nowrap">
           {accionEncabezado}
-          <ActionIcon
-            size={44}
-            variant="transparent"
-            color="white"
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-            onClick={() => cerrar()}
-          >
-            <IconLogout2 size={22} aria-hidden="true" />
-          </ActionIcon>
+          {/* §22.E-P3: las vistas de detalle solo llevan regreso, código y estado en el encabezado. */}
+          {seccion && <BotonCerrarSesion variante="icono" />}
         </Group>
       }
       franjas={

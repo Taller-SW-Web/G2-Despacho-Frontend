@@ -14,6 +14,24 @@ export function formatearHora(instante: string | null | undefined): string | nul
   return Number.isNaN(fecha.getTime()) ? null : hora.format(fecha);
 }
 
+const fechaLarga = new Intl.DateTimeFormat('es-PE', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: ZONA_HORARIA,
+});
+
+/**
+ * Saludo de Mi ruta (SYSTEM-DESIGN §21, "Hola, Juan · Lunes 5 de octubre"): usa el primer nombre
+ * del usuario y la fecha del día en la zona operativa; omite el nombre si solo hay un correo.
+ */
+export function saludoRuta(usuario: string | null | undefined, ahora: Date = new Date()): string {
+  const primerNombre = usuario && !usuario.includes('@') ? usuario.trim().split(/\s+/)[0] : '';
+  const fecha = fechaLarga.format(ahora).replace(',', '');
+  const fechaCapitalizada = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+  return `${primerNombre ? `Hola, ${primerNombre}` : 'Hola'} · ${fechaCapitalizada}`;
+}
+
 /** yyyy-MM-dd a dd/MM/yyyy sin conversiones de zona: es una fecha civil. */
 export function formatearFecha(fecha: string | null | undefined): string {
   if (!fecha) return '—';
