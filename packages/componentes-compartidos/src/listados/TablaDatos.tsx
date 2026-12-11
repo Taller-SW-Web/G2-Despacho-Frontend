@@ -139,6 +139,7 @@ export function TablaDatos<Fila>({
                         scope="col"
                         ta={columna.alineacion}
                         data-prioridad={columna.prioridadResponsive}
+                        data-acciones={columna.id === 'acciones' || undefined}
                         aria-sort={
                           columna.ordenable
                             ? direccion === 'asc'
@@ -166,7 +167,11 @@ export function TablaDatos<Fila>({
                       </Table.Th>
                     );
                   })}
-                  {renderizarAcciones && <Table.Th scope="col">Acciones</Table.Th>}
+                  {renderizarAcciones && (
+                    <Table.Th scope="col" data-acciones>
+                      Acciones
+                    </Table.Th>
+                  )}
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -174,12 +179,16 @@ export function TablaDatos<Fila>({
                   ? Array.from({ length: 5 }, (_, indice) => (
                       <Table.Tr key={indice} aria-hidden="true">
                         {columnas.map((columna) => (
-                          <Table.Td key={columna.id} data-prioridad={columna.prioridadResponsive}>
+                          <Table.Td
+                            key={columna.id}
+                            data-prioridad={columna.prioridadResponsive}
+                            data-acciones={columna.id === 'acciones' || undefined}
+                          >
                             <Skeleton height={24} />
                           </Table.Td>
                         ))}
                         {renderizarAcciones && (
-                          <Table.Td>
+                          <Table.Td data-acciones>
                             <Skeleton height={24} />
                           </Table.Td>
                         )}
@@ -192,6 +201,7 @@ export function TablaDatos<Fila>({
                             key={columna.id}
                             ta={columna.alineacion}
                             data-prioridad={columna.prioridadResponsive}
+                            data-acciones={columna.id === 'acciones' || undefined}
                             className={
                               columna.alineacion === 'right' ? `ia-num ${clases.numero}` : undefined
                             }
@@ -199,7 +209,9 @@ export function TablaDatos<Fila>({
                             {columna.celda(fila)}
                           </Table.Td>
                         ))}
-                        {renderizarAcciones && <Table.Td>{renderizarAcciones(fila)}</Table.Td>}
+                        {renderizarAcciones && (
+                          <Table.Td data-acciones>{renderizarAcciones(fila)}</Table.Td>
+                        )}
                       </Table.Tr>
                     ))}
               </Table.Tbody>
