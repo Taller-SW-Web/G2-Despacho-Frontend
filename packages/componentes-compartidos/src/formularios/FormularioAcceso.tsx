@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Alert,
   Button,
+  Image,
   Paper,
   PasswordInput,
   PinInput,
@@ -10,6 +11,8 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
+import { logoInkaAthletics } from '../marca';
+import clases from './FormularioAcceso.module.css';
 
 type DesafioVista = {
   venceEn: number;
@@ -23,6 +26,8 @@ export type FormularioAccesoProps = {
   titulo: string;
   subtitulo: string;
   local?: boolean;
+  /** §9: motivo de líneas de velocidad; en Despacho solo lo usa el acceso del repartidor. */
+  lineasVelocidad?: boolean;
   aviso?: string | null;
   desafio: DesafioVista | null;
   alIngresar: (correo: string, contrasena: string) => Promise<void>;
@@ -36,6 +41,7 @@ export function FormularioAcceso({
   titulo,
   subtitulo,
   local,
+  lineasVelocidad = false,
   aviso,
   desafio,
   alIngresar,
@@ -113,12 +119,33 @@ export function FormularioAcceso({
     await ejecutar(() => alVerificar(valor));
   }
   return (
-    <Stack component="main" align="center" justify="center" mih="100dvh" p="md">
-      <Stack gap={4} ta="center">
-        <Title order={1}>{titulo}</Title>
-        <Text c="dimmed">{subtitulo}</Text>
+    <Stack
+      component="main"
+      align="center"
+      justify="center"
+      mih="100dvh"
+      p="md"
+      className={clases.fondo}
+      data-lineas-velocidad={lineasVelocidad || undefined}
+    >
+      <Stack gap="xs" ta="center" align="center">
+        {/* §3.4: versión inversa sobre ink; el nombre de la marca no aparece en texto, por eso lleva alt. */}
+        <Image src={logoInkaAthletics} alt="Inka Athletics" className={clases.logo} />
+        <Title order={1} size="h2" className={clases.titulo}>
+          {titulo}
+        </Title>
+        <Text className={clases.subtitulo}>{subtitulo}</Text>
       </Stack>
-      <Paper component="form" onSubmit={ingresar} withBorder p="xl" radius="lg" w="100%" maw={440}>
+      <Paper
+        component="form"
+        onSubmit={ingresar}
+        withBorder
+        p="xl"
+        radius="lg"
+        w="100%"
+        maw={440}
+        className={clases.tarjeta}
+      >
         <Stack gap="md">
           {local && (
             <Alert color="blue" title="Prueba local" role="note">
