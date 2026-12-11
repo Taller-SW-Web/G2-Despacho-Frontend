@@ -103,7 +103,7 @@ export function FormularioJornada({
                       <List.Item key={jornada.idJornada}>
                         <Text fw={600}>
                           Jornada {jornada.estado === 'ACTIVA' ? 'activa' : 'cerrada'} del{' '}
-                          {fechaLegible(jornada.fecha)} · Furgoneta {jornada.placa}
+                          {fechaLegible(jornada.fecha)} · Vehículo {jornada.placa}
                         </Text>
                         <Text size="sm">
                           {jornada.bloqueaRepartidor && jornada.bloqueaFurgoneta
@@ -191,7 +191,7 @@ export function FormularioJornada({
                     seleccionarFurgoneta(id);
                     operacion.limpiarError();
                   }}
-                  nothingFoundMessage="No hay furgonetas disponibles"
+                  nothingFoundMessage="No hay vehículos disponibles"
                 />
                 <Select
                   label="Zona"
