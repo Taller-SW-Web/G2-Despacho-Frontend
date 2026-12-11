@@ -146,7 +146,7 @@ export function CatalogoFlota<T>({
                     descripcion={estado === 'error' && consulta.error ? consulta.error : undefined}
                     titulo={
                       estado === 'vacio'
-                        ? `Aún no hay ${titulo.toLowerCase()} ${titulo === 'Furgonetas' ? 'registradas' : 'registrados'}`
+                        ? `Aún no hay ${titulo.toLowerCase()} registrados`
                         : undefined
                     }
                     accion={

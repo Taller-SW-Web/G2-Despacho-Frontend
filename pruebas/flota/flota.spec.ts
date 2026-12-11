@@ -182,7 +182,7 @@ test('F-06: identifica la jornada histórica y la carga que bloquean la apertura
   await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Abrir jornada' });
   await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-  await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+  await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
   await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
   await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const alerta = dialogo.getByRole('alert').filter({ hasText: 'No se pudo abrir la jornada' });
@@ -323,7 +323,7 @@ for (const ancho of [1440, 390]) {
   test(`F-05: registrar, editar y rehabilitar furgoneta a ${ancho}px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await iniciarSesionGestor(page, '/furgonetas');
-    await page.getByRole('button', { name: 'Nueva furgoneta', exact: true }).click();
+    await page.getByRole('button', { name: 'Nuevo vehículo', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     for (const [campo, valor] of [
       ['Placa', 'NUEVA-01'],
@@ -358,7 +358,7 @@ for (const ancho of [1440, 390]) {
     await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-    await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+    await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
     await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
     await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     await expect(dialogo).not.toBeVisible();
