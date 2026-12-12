@@ -5,6 +5,9 @@ Monorepositorio con dos aplicaciones React, TypeScript, Vite y Mantine. Administ
 ## Arranque local
 
 Ambas apps ofrecen recuperación desde el login y cambio de contraseña desde la sesión.
+En Administración, **Cambiar contraseña** está en el menú del usuario, junto a **Cerrar sesión**.
+Programación no ofrece generación de pedidos de prueba ni su personalización; la cola
+se alimenta mediante las integraciones de negocio. Los históricos existentes no se eliminan.
 La recuperación envía el correo a G7; el enlace abre su pantalla existente de restablecimiento,
 no una pantalla de Despacho. Usan `VITE_SEGURIDAD_URL` o el Gateway con `SEGURIDAD_URL`
 configurado. El doble local no implementa contraseñas: para probar correo se necesita G7 autorizado.

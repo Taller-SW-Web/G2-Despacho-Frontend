@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { iniciarSesionGestor } from '../soporte/sesionGestor';
 import {
-  creacionPrueba,
   disponiblesPrueba,
   paginaPrueba,
   zonasPrueba,
@@ -17,11 +16,7 @@ test.beforeEach(async ({ page }) => {
     if (url.pathname === '/api/v1/zonas') datos = zonasPrueba;
     else if (url.pathname.endsWith('/pendientes')) datos = pagina;
     else if (url.pathname.endsWith('/disponibles')) datos = disponiblesPrueba;
-    else if (url.pathname.endsWith('/simulaciones') && solicitud.method() === 'POST') {
-      datos = creacionPrueba;
-      pagina.contenido.unshift({ ...pagina.contenido[0], ...creacionPrueba, esSimulacion: true });
-      pagina.totalElementos++;
-    } else if (url.pathname.endsWith('/asignacion') && solicitud.method() === 'POST') {
+    else if (url.pathname.endsWith('/asignacion') && solicitud.method() === 'POST') {
       const id = decodeURIComponent(url.pathname.split('/').at(-2)!);
       datos = {
         idDespacho: id,
@@ -32,7 +27,7 @@ test.beforeEach(async ({ page }) => {
       pagina.contenido = pagina.contenido.filter((d) => d.idDespacho !== id);
       pagina.totalElementos--;
     } else return ruta.fulfill({ status: 404, json: { status: 404 } });
-    await ruta.fulfill({ status: url.pathname.endsWith('/simulaciones') ? 201 : 200, json: datos });
+    await ruta.fulfill({ status: 200, json: datos });
   });
 });
 
@@ -45,6 +40,7 @@ for (const [ancho, alto] of [
     await page.setViewportSize({ width: ancho, height: alto });
     await iniciarSesionGestor(page, '/programacion');
     await expect(page.getByText('TRK-78900', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /pedido de prueba/i })).toHaveCount(0);
     await expect(
       page.getByRole('heading', { name: 'Programación y asignación', exact: true }),
     ).toBeVisible();
@@ -85,20 +81,42 @@ for (const [ancho, alto] of [
   });
 }
 
-test('genera, muestra la nueva fila y asigna usando exclusivamente las rutas públicas', async ({
-  page,
-}) => {
+test('la cola vacía solo permite consultar y no ofrece pedidos de prueba', async ({ page }) => {
+  const simulaciones: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/simulaciones')) simulaciones.push(r.url());
+  });
+  await page.route('**/api/v1/despachos/pendientes*', (ruta) =>
+    ruta.fulfill({
+      json: { ...paginaPrueba, contenido: [], totalElementos: 0, totalPaginas: 0 },
+    }),
+  );
+  await iniciarSesionGestor(page, '/programacion');
+  await expect(
+    page.getByRole('heading', { name: 'No hay despachos pendientes de asignación', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /pedido de prueba/i })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reintentar consulta', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'No hay despachos pendientes de asignación', exact: true }),
+  ).toBeVisible();
+  expect(simulaciones).toHaveLength(0);
+});
+
+test('asigna un despacho recibido sin generar pedidos de prueba', async ({ page }) => {
   await iniciarSesionGestor(page, '/programacion');
   await expect(page.getByText('TRK-78900', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Generar pedido de prueba', exact: true }).click();
-  await expect(page.getByText('TRK-SIM-0001', { exact: true })).toBeVisible();
-  const fila = page.getByRole('row').filter({ hasText: 'TRK-SIM-0001' });
-  await expect(fila.getByText('Nuevo', { exact: true })).toBeVisible();
-  await expect(fila.getByText('Simulado', { exact: true })).toBeVisible();
+  const simulaciones: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/simulaciones')) simulaciones.push(r.url());
+  });
+  await expect(page.getByRole('button', { name: /pedido de prueba/i })).toHaveCount(0);
+  const fila = page.getByRole('row').filter({ hasText: 'TRK-78900' });
   await fila.getByRole('button', { name: 'Asignar', exact: true }).click();
   await page.getByRole('radio', { name: 'Juan de la zona', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar asignación', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(page.getByText('TRK-SIM-0001', { exact: true })).not.toBeVisible();
-  await expect(page.getByText(/DSP-SIM-0001 asignado a Juan de la zona/)).toBeVisible();
+  await expect(page.getByText('TRK-78900', { exact: true })).not.toBeVisible();
+  await expect(page.getByText(/asignado a Juan de la zona/)).toBeVisible();
+  expect(simulaciones).toHaveLength(0);
 });

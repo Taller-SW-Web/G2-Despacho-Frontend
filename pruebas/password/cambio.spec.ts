@@ -20,6 +20,24 @@ async function completarCambio(page: Page) {
   await dialogo.getByRole('button', { name: 'Guardar contraseña' }).click();
 }
 
+async function abrirCambio(page: Page, app: 'administrativo' | 'repartidor') {
+  if (app === 'administrativo') {
+    await expect(page.getByRole('button', { name: 'Cambiar contraseña', exact: true })).toHaveCount(
+      0,
+    );
+    await page.getByRole('button', { name: /Menú de usuario:/ }).click();
+    await expect(page.getByRole('menuitem', { name: 'Cerrar sesión', exact: true })).toBeVisible();
+    if (page.viewportSize()?.width === 390) {
+      await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
+      await page.screenshot({ path: test.info().outputPath('menu-usuario-movil.png') });
+    }
+    await page.getByRole('menuitem', { name: 'Cambiar contraseña', exact: true }).click();
+    await expect(page.getByRole('menu')).toBeHidden();
+  } else {
+    await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click();
+  }
+}
+
 // Solo APIs interceptadas y sesiones sintéticas: no modifica cuentas de Seguridad.
 for (const app of ['administrativo', 'repartidor'] as const) {
   for (const ancho of [390, 1024, 1440]) {
@@ -109,7 +127,7 @@ for (const app of ['administrativo', 'repartidor'] as const) {
         ).toBeVisible();
       }
 
-      await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click();
+      await abrirCambio(page, app);
       await expect(page.getByText(/Mínimo 12 caracteres/)).toBeVisible();
       await completarCambio(page);
       const dialogo = page.getByRole('dialog', { name: 'Cambiar contraseña' });
@@ -130,6 +148,8 @@ for (const app of ['administrativo', 'repartidor'] as const) {
       expect(cambios).toBe(2);
       await page.keyboard.press('Escape');
       await expect(dialogo).toBeHidden();
+      if (app === 'administrativo')
+        await expect(page.getByRole('button', { name: /Menú de usuario:/ })).toBeFocused();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -141,7 +161,7 @@ for (const app of ['administrativo', 'repartidor'] as const) {
         await page.keyboard.press('Escape');
         await expect(page).toHaveURL(origen + destino);
       }
-      await page.getByRole('button', { name: 'Cambiar contraseña', exact: true }).click();
+      await abrirCambio(page, app);
       await expect(page.getByText(/Mínimo 12 caracteres/)).toBeVisible();
       await completarCambio(page);
       await expect(page).toHaveURL(

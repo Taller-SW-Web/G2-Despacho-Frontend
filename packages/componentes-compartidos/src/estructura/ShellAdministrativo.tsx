@@ -12,7 +12,7 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core';
-import { IconChevronDown, IconLogout, IconPackage } from '@tabler/icons-react';
+import { IconChevronDown, IconKey, IconLogout, IconPackage } from '@tabler/icons-react';
 import { logoInkaAthletics } from '../marca';
 import clases from './ShellAdministrativo.module.css';
 
@@ -30,6 +30,7 @@ export type PropiedadesShellAdministrativo = {
   rutaInicio: string;
   alNavegar: (id: string, ruta: string) => void;
   alCerrarSesion: () => void;
+  alCambiarContrasena?: () => void;
   children: ReactNode;
   contexto?: ReactNode;
 };
@@ -45,9 +46,11 @@ export function ShellAdministrativo({
   logoUrl,
   rutaInicio,
   alCerrarSesion,
+  alCambiarContrasena,
 }: PropiedadesShellAdministrativo) {
   const [abierto, establecerAbierto] = useState(false);
   const disparador = useRef<HTMLButtonElement>(null);
+  const disparadorUsuario = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     establecerAbierto(false);
   }, [destinoActivo]);
@@ -182,6 +185,7 @@ export function ShellAdministrativo({
           <Menu position="bottom-end" returnFocus>
             <Menu.Target>
               <UnstyledButton
+                ref={disparadorUsuario}
                 className={clases.usuario}
                 aria-label={`Menú de usuario: ${usuario.nombre}`}
               >
@@ -200,6 +204,20 @@ export function ShellAdministrativo({
               </UnstyledButton>
             </Menu.Target>
             <Menu.Dropdown>
+              {alCambiarContrasena && (
+                <Menu.Item
+                  onClick={() => {
+                    // El item se desmonta al cerrar el menú; el modal debe recordar
+                    // un disparador que permanezca en pantalla para devolverle el foco.
+                    disparadorUsuario.current?.focus();
+                    alCambiarContrasena();
+                  }}
+                  leftSection={<IconKey size={20} aria-hidden="true" />}
+                  mih={44}
+                >
+                  Cambiar contraseña
+                </Menu.Item>
+              )}
               <Menu.Item
                 onClick={alCerrarSesion}
                 leftSection={<IconLogout size={20} aria-hidden="true" />}

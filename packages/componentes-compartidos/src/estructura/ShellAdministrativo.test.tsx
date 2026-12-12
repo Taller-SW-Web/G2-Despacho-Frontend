@@ -26,6 +26,19 @@ function Vista(props: PropiedadesShellAdministrativo) {
 }
 
 describe('CR-03 ShellAdministrativo', () => {
+  it('ofrece el cambio de contraseña junto al cierre de sesión cuando el consumidor lo habilita', async () => {
+    const usuario = userEvent.setup();
+    const cambiar = vi.fn();
+    render(<Vista {...propiedades} alCambiarContrasena={cambiar} />);
+    await usuario.click(screen.getByRole('button', { name: 'Menú de usuario: Rhamses' }));
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Cambiar contraseña',
+      'Cerrar sesión',
+    ]);
+    await usuario.click(screen.getByRole('menuitem', { name: 'Cambiar contraseña' }));
+    expect(cambiar).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
   it('CCR-03-01: actualiza el destino controlado y conserva un solo main', async () => {
     const usuario = userEvent.setup();
     const { rerender } = render(<Vista {...propiedades} />);

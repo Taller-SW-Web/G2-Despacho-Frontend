@@ -1,13 +1,20 @@
 import { PasswordCuenta } from '@despacho/componentes-compartidos';
 import { crearPasswordSeguridad, ErrorSesion } from '@despacho/cliente-api/sesion';
 import { useSesion } from './SesionProveedor';
+import type { ReactNode } from 'react';
 
 const api = crearPasswordSeguridad(
   import.meta.env.VITE_SEGURIDAD_URL ||
     import.meta.env.VITE_API_BASE_URL ||
     'http://localhost:8080',
 );
-export function PasswordDespacho({ cambio = false }: { cambio?: boolean }) {
+export function PasswordDespacho({
+  cambio = false,
+  children,
+}: {
+  cambio?: boolean;
+  children?: (abrir: () => void) => ReactNode;
+}) {
   const { gestor } = useSesion();
   return (
     <PasswordCuenta
@@ -29,6 +36,8 @@ export function PasswordDespacho({ cambio = false }: { cambio?: boolean }) {
             }
           : undefined
       }
-    />
+    >
+      {children}
+    </PasswordCuenta>
   );
 }

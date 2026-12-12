@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActionIcon,
   Alert,
@@ -25,10 +25,18 @@ type Propiedades = {
   cambiar?: (actual: string, nueva: string) => Promise<void>;
   /** Acción compacta de 44 px sobre la cabecera oscura del repartidor. */
   enCabecera?: boolean;
+  /** Permite componer el disparador manteniendo el modal fuera del menú de usuario. */
+  children?: (abrir: () => void) => ReactNode;
 };
 
 /** No persiste secretos ni realiza restablecimiento: el correo conduce a la pantalla de G7. */
-export function PasswordCuenta({ politica, recuperar, cambiar, enCabecera = false }: Propiedades) {
+export function PasswordCuenta({
+  politica,
+  recuperar,
+  cambiar,
+  enCabecera = false,
+  children,
+}: Propiedades) {
   const [abierto, setAbierto] = useState(false);
   const [correo, setCorreo] = useState('');
   const [actual, setActual] = useState('');
@@ -121,7 +129,9 @@ export function PasswordCuenta({ politica, recuperar, cambiar, enCabecera = fals
   const titulo = cambiar ? 'Cambiar contraseña' : 'Olvidé mi contraseña';
   return (
     <>
-      {enCabecera ? (
+      {children ? (
+        children(() => setAbierto(true))
+      ) : enCabecera ? (
         <ActionIcon
           size={44}
           variant="transparent"
