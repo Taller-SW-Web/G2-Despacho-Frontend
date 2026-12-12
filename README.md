@@ -4,6 +4,12 @@ Monorepositorio con dos aplicaciones React, TypeScript, Vite y Mantine. Administ
 
 ## Arranque local
 
+Ambas apps ofrecen recuperación desde el login y cambio de contraseña desde la sesión.
+La recuperación envía el correo a G7; el enlace abre su pantalla existente de restablecimiento,
+no una pantalla de Despacho. Usan `VITE_SEGURIDAD_URL` o el Gateway con `SEGURIDAD_URL`
+configurado. El doble local no implementa contraseñas: para probar correo se necesita G7 autorizado.
+Pruebas de interfaz con API interceptada: `npx playwright test --config playwright.password.config.ts`.
+
 Requisitos: Node.js 20 o superior, npm 10 o superior y el [Compose del backend](https://github.com/Taller-SW-Web/G2-Despacho-Backend#arranque-local) para usar APIs locales.
 
 Desde la raíz del frontend, instalar los paquetes y preparar la configuración de cada aplicación en PowerShell:

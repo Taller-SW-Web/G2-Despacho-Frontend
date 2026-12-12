@@ -9,6 +9,7 @@ import type { MantineColorsTuple } from '@mantine/core';
 import controles from './formularios/Controles.module.css';
 
 export { logoInkaAthletics } from './marca';
+export { PasswordCuenta } from './formularios/PasswordCuenta';
 export { accionesUi, accionesIconoUi, camposFormulario } from './formularios/patrones';
 export { BarraAccionesFija } from './estructura/BarraAccionesFija';
 export type { PropiedadesBarraAccionesFija } from './estructura/BarraAccionesFija';

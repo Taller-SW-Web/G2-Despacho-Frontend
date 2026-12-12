@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ActionIcon, Group, Skeleton, Stack } from '@mantine/core';
 import { useSesion } from '../sesion/SesionProveedor';
+import { PasswordDespacho } from '../sesion/PasswordDespacho';
+import { MODO_DEMO } from '../config';
 import { IconChartBar, IconLogout2, IconRoute } from '@tabler/icons-react';
 import {
   EstadoVista,
@@ -69,6 +71,7 @@ export function Pantalla({
       accionesFijas={acciones}
       accionEncabezado={
         <Group gap={4} wrap="nowrap">
+          {!MODO_DEMO && <PasswordDespacho cambio />}
           {accionEncabezado}
           <ActionIcon
             size={44}

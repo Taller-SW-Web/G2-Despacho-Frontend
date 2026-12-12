@@ -49,6 +49,83 @@ const mensajes: Record<string, string> = {
   SIN_PERMISO: 'Esta cuenta no tiene el rol de Gestor de Despacho.',
 };
 type Datos = Record<string, unknown>;
+export type PoliticaPassword = {
+  longitudMinima: number;
+  requiereMayuscula: boolean;
+  requiereMinuscula: boolean;
+  requiereDigito: boolean;
+  requiereCaracterEspecial: boolean;
+  historial: number;
+};
+
+/** Transporte de credenciales sin renovación automática ni reintentos de POST. */
+export function crearPasswordSeguridad(origen: string) {
+  async function llamar(ruta: string, cuerpo?: Datos, token?: string) {
+    let respuesta: Response;
+    try {
+      respuesta = await fetch(`${sinBarraFinal(origen)}/api/v1/password/${ruta}`, {
+        method: cuerpo ? 'POST' : 'GET',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: {
+          Accept: 'application/json',
+          ...(cuerpo ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch {
+      throw new ErrorSesion(
+        'SIN_CONEXION',
+        'No pudimos conectar con Seguridad. Inténtalo nuevamente.',
+      );
+    }
+    const esperado = ruta === 'politica' ? 200 : ruta === 'recuperar' ? 202 : 204;
+    if (respuesta.status !== esperado) {
+      const datos = await respuesta.json().catch(() => ({}));
+      const codigo = typeof datos?.code === 'string' ? datos.code : 'NO_DISPONIBLE';
+      const mensajesPassword: Record<string, string> = {
+        CREDENCIALES_INVALIDAS: 'La contraseña actual no es correcta.',
+        TOKEN_INVALIDO: 'Tu sesión ya no es válida. Vuelve a iniciar sesión.',
+        POLITICA_INCUMPLIDA: 'La nueva contraseña no cumple la política o ya fue utilizada.',
+        DEMASIADAS_SOLICITUDES: 'Espera antes de solicitar otro enlace.',
+      };
+      const espera = Number(respuesta.headers.get('Retry-After'));
+      throw new ErrorSesion(
+        codigo,
+        mensajesPassword[codigo] ?? 'No se pudo completar la solicitud en Seguridad.',
+        respuesta.status,
+        undefined,
+        Number.isFinite(espera) && espera > 0 ? Date.now() + espera * 1000 : 0,
+      );
+    }
+    if (ruta !== 'politica') return null;
+    const datos = objeto(await respuesta.json());
+    if (
+      !Number.isInteger(datos.longitudMinima) ||
+      Number(datos.longitudMinima) <= 0 ||
+      !Number.isInteger(datos.historial) ||
+      Number(datos.historial) < 0 ||
+      ['requiereMayuscula', 'requiereMinuscula', 'requiereDigito', 'requiereCaracterEspecial'].some(
+        (campo) => typeof datos[campo] !== 'boolean',
+      )
+    ) {
+      throw new ErrorSesion('RESPUESTA_INVALIDA', 'No se pudo consultar la política de Seguridad.');
+    }
+    return datos as PoliticaPassword;
+  }
+  return {
+    politica: async () => (await llamar('politica')) as PoliticaPassword,
+    recuperar: async (correo: string) => {
+      await llamar('recuperar', { correo: correo.trim(), canalOrigen: 'WEB' });
+    },
+    cambiar: async (token: string, contrasenaActual: string, nuevaContrasena: string) => {
+      if (!token) throw new ErrorSesion('TOKEN_INVALIDO', 'Vuelve a iniciar sesión.', 401);
+      await llamar('cambiar', { contrasenaActual, nuevaContrasena }, token);
+    },
+  };
+}
 function objeto(valor: unknown): Datos {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor))
     throw new ErrorSesion('RESPUESTA_INVALIDA', 'Seguridad devolvió una respuesta no compatible.');
