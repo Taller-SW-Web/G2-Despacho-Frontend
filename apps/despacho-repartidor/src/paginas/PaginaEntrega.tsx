@@ -9,6 +9,8 @@ import { aErrorOperacion } from '../api/errores';
 import { CargandoTarjetas, ErrorConsulta, Pantalla } from '../componentes/Pantalla';
 import { useConsulta } from '../componentes/useConsulta';
 import { useEvidencia } from '../evidencia/useEvidencia';
+import { useCampoBorrador } from '../evidencia/useCampoBorrador';
+import { limpiarBorrador } from '../evidencia/borrador';
 import { claveDeIntencion, liberarClave } from '../utilidades/claves';
 import { formatearTamano } from '../utilidades/formato';
 
@@ -32,10 +34,10 @@ export function PaginaEntrega() {
   );
   const { consulta, recargar } = useConsulta(cargar);
   const evidencia = useEvidencia(id, 'ENTREGA');
-  const [recibidoPor, setRecibidoPor] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const alcance = `entrega:${id}`;
+  const [recibidoPor, setRecibidoPor] = useCampoBorrador(`${alcance}:recibidoPor`);
   const detalle = consulta.estado === 'lista' ? consulta.datos : null;
 
   if (detalle && detalle.estado !== 'EN_CAMINO')
@@ -51,6 +53,7 @@ export function PaginaEntrega() {
         recibidoPor: recibidoPor.trim() || null,
       });
       liberarClave(alcance);
+      limpiarBorrador(alcance, ['recibidoPor']);
       notificarOperacion({
         id: `entrega-${id}`,
         tipo: 'exito',
@@ -64,6 +67,7 @@ export function PaginaEntrega() {
         traducido.tipo === 'conflicto' &&
         traducido.codigo !== 'DESP_ERROR_EVIDENCIA_NO_CARGADA'
       ) {
+        limpiarBorrador(alcance, ['recibidoPor']);
         notificarOperacion({
           id: `conflicto-${id}`,
           tipo: 'informacion',

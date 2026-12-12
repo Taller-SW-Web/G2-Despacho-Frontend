@@ -30,11 +30,13 @@ import {
   fechaLegible,
   validarParametros,
   type FilaMonitoreo,
+  type JornadaAnteriorActiva,
   type JornadaParaCierre,
 } from './modelo';
 import { useConsultaJornadas } from './useConsultaJornadas';
 import { FormularioJornada } from './FormularioJornada';
 import { ConfirmarCierreJornada } from './ConfirmarCierreJornada';
+import { ConfirmarRegularizacionJornada } from './ConfirmarRegularizacionJornada';
 import { DetalleJornada } from './DetalleJornada';
 import { MetricasJornada } from './MetricasJornada';
 import { AvisoJornadasAnteriores } from './AvisoJornadasAnteriores';
@@ -84,6 +86,7 @@ const fechaHora = new Intl.DateTimeFormat('es-CO', {
 type Seleccion =
   | { tipo: 'abrir' }
   | { tipo: 'cerrar'; jornada: JornadaParaCierre }
+  | { tipo: 'regularizar'; jornada: JornadaAnteriorActiva }
   | { tipo: 'detalle'; id: string };
 export function PaginaJornadas() {
   const sesion = useVersionSesion();
@@ -287,6 +290,7 @@ function PanelJornadas() {
               alCerrar={(jornada) =>
                 seleccionar({ tipo: 'cerrar', jornada: { ...jornada, estado: 'ACTIVA' } })
               }
+              alRegularizar={(jornada) => seleccionar({ tipo: 'regularizar', jornada })}
             />
           )}
           <BarraFiltros
@@ -469,6 +473,16 @@ function PanelJornadas() {
       )}
       {!consulta.denegado && seleccion?.tipo === 'cerrar' && (
         <ConfirmarCierreJornada
+          cliente={cliente}
+          jornada={seleccion.jornada}
+          habilitada={habilitada}
+          alCerrar={cerrar}
+          alGuardar={cerrar}
+          alDenegar={consulta.denegar}
+        />
+      )}
+      {!consulta.denegado && seleccion?.tipo === 'regularizar' && (
+        <ConfirmarRegularizacionJornada
           cliente={cliente}
           jornada={seleccion.jornada}
           habilitada={habilitada}

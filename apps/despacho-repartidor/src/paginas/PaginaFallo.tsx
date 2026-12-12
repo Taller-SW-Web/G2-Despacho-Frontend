@@ -27,6 +27,8 @@ import { aErrorOperacion } from '../api/errores';
 import { CargandoTarjetas, ErrorConsulta, Pantalla } from '../componentes/Pantalla';
 import { useConsulta } from '../componentes/useConsulta';
 import { useEvidencia } from '../evidencia/useEvidencia';
+import { useCampoBorrador } from '../evidencia/useCampoBorrador';
+import { limpiarBorrador } from '../evidencia/borrador';
 import { claveDeIntencion, liberarClave } from '../utilidades/claves';
 import { formatearTamano, intentoEnCurso } from '../utilidades/formato';
 import { useObjetoUrl } from '../utilidades/useObjetoUrl';
@@ -59,13 +61,16 @@ export function PaginaFallo() {
   const { consulta, recargar } = useConsulta(cargar);
   const evidencia = useEvidencia(id, 'FALLO');
   const miniatura = useObjetoUrl(evidencia.foto);
-  const [motivo, setMotivo] = useState<string | null>(null);
-  const [comentario, setComentario] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [intentoEnvio, setIntentoEnvio] = useState(false);
   const alcance = `fallo:${id}`;
+  const [motivoElegido, setMotivo] = useCampoBorrador(`${alcance}:motivo`);
+  const [comentario, setComentario] = useCampoBorrador(`${alcance}:comentario`);
   const datos = consulta.estado === 'lista' ? consulta.datos : null;
+  // Un motivo del borrador que ya no está en el catálogo vigente no se reenvía.
+  const motivo =
+    motivoElegido && datos?.motivos.some((m) => m.codigo === motivoElegido) ? motivoElegido : null;
 
   if (datos && datos.detalle.estado !== 'EN_CAMINO')
     return <Navigate to={`/repartidor/despachos/${id}`} replace />;
@@ -83,6 +88,7 @@ export function PaginaFallo() {
         comentario: comentario.trim() || null,
       });
       liberarClave(alcance);
+      limpiarBorrador(alcance, ['motivo', 'comentario']);
       const estado: EstadoFalloRegistrado = {
         codigo: resultado.codigoRastreoInterno,
         motivo: datos.motivos.find((m) => m.codigo === motivo)?.etiqueta ?? motivo,
@@ -97,6 +103,7 @@ export function PaginaFallo() {
         traducido.tipo === 'conflicto' &&
         traducido.codigo !== 'DESP_ERROR_EVIDENCIA_NO_CARGADA'
       ) {
+        limpiarBorrador(alcance, ['motivo', 'comentario']);
         notificarOperacion({
           id: `conflicto-${id}`,
           tipo: 'informacion',
@@ -153,7 +160,7 @@ export function PaginaFallo() {
           <Radio.Group
             label="¿Qué ocurrió?"
             value={motivo}
-            onChange={setMotivo}
+            onChange={(valor) => setMotivo(valor ?? '')}
             withAsterisk
             error={intentoEnvio && !motivo ? 'Selecciona el motivo.' : undefined}
             classNames={{ label: clases.etiquetaGrupo }}

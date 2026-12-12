@@ -3,6 +3,7 @@ import {
   crearAccesoSeguridad,
   crearGestorSesion,
   ErrorSesion,
+  persistenciaSessionStorage,
   type AccesoSeguridad,
   type Desafio,
   type Sesion,
@@ -206,4 +207,66 @@ it('el adaptador envía JSON y no guarda los tokens de G7 en almacenamiento del 
     vi.unstubAllGlobals();
     guardarLocal.mockRestore();
   }
+});
+
+describe('sesión persistida por pestaña (app del repartidor)', () => {
+  const clave = 'prueba.sesion';
+  it('restaura la sesión tras recargar la pestaña sin pedir login de nuevo', async () => {
+    sessionStorage.clear();
+    const primera = crearGestorSesion(adaptador(), false, persistenciaSessionStorage(clave));
+    await primera.iniciar('persona@example.test', 'clave');
+    // Recarga: un gestor nuevo en la misma pestaña.
+    const acceso = adaptador();
+    const recargado = crearGestorSesion(acceso, false, persistenciaSessionStorage(clave));
+    expect(recargado.obtenerToken()).toBe('acceso');
+    expect(recargado.leer().sesion?.usuario.nombreCompleto).toBe('Persona de prueba');
+    expect(acceso.iniciar).not.toHaveBeenCalled();
+    // El token restaurado puede disparar la renovación ante un rechazo del backend.
+    await expect(recargado.recuperarToken('acceso')).resolves.toBe('nuevo');
+    expect(JSON.parse(sessionStorage.getItem(clave)!).refreshToken).toBe('refresco-nuevo');
+    sessionStorage.clear();
+  });
+
+  it('renueva al restaurar si el JWT de acceso venció mientras la pestaña estaba en segundo plano', async () => {
+    sessionStorage.clear();
+    sessionStorage.setItem(clave, JSON.stringify({ ...sesion(), expiraEn: Date.now() - 1000 }));
+    const acceso = adaptador();
+    const gestor = crearGestorSesion(acceso, false, persistenciaSessionStorage(clave));
+    expect(gestor.obtenerToken()).toBeNull();
+    await expect(gestor.prepararToken()).resolves.toBe('nuevo');
+    expect(acceso.renovar).toHaveBeenCalledWith('refresco');
+    sessionStorage.clear();
+  });
+
+  it('borra la sesión guardada al cerrar sesión o vencer, y nunca guarda el desafío OTP', async () => {
+    sessionStorage.clear();
+    const acceso = adaptador();
+    vi.mocked(acceso.iniciar).mockResolvedValueOnce({
+      challengeToken: 'desafio',
+      canal: 'EMAIL',
+      venceEn: Date.now() + 300000,
+      intentos: 3,
+      reenviarEn: 0,
+    });
+    const gestor = crearGestorSesion(acceso, false, persistenciaSessionStorage(clave));
+    await gestor.iniciar('persona@example.test', 'clave');
+    expect(sessionStorage.getItem(clave)).toBeNull();
+    await gestor.verificar('123456');
+    expect(sessionStorage.getItem(clave)).not.toBeNull();
+    await gestor.cerrar();
+    expect(sessionStorage.getItem(clave)).toBeNull();
+    await gestor.iniciar('persona@example.test', 'clave');
+    gestor.invalidar();
+    expect(sessionStorage.getItem(clave)).toBeNull();
+  });
+
+  it('descarta un valor guardado corrupto o incompleto', () => {
+    sessionStorage.setItem(clave, '{"accessToken":"a"}');
+    expect(
+      crearGestorSesion(adaptador(), false, persistenciaSessionStorage(clave)).leer().sesion,
+    ).toBeNull();
+    expect(sessionStorage.getItem(clave)).toBeNull();
+    sessionStorage.setItem(clave, 'no-es-json');
+    expect(persistenciaSessionStorage(clave).leer()).toBeNull();
+  });
 });

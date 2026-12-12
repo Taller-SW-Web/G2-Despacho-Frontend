@@ -291,18 +291,86 @@ export function crearAccesoSeguridad(origen: string, buzonLocal?: string) {
 }
 export type AccesoSeguridad = ReturnType<typeof crearAccesoSeguridad>;
 
-/** Sesión independiente por app/pestaña; nunca persiste tokens, claves ni desafíos. */
-export function crearGestorSesion(acceso: AccesoSeguridad, requiereGestor = false) {
-  let estado: EstadoSesion = { sesion: null, desafio: null, motivo: null, aviso: null };
+/** Dónde conservar la sesión ya concedida (nunca el desafío ni la contraseña). */
+export type PersistenciaSesion = {
+  leer: () => Sesion | null;
+  guardar: (sesion: Sesion | null) => void;
+};
+
+const textoNoVacio = (valor: unknown) => typeof valor === 'string' && valor.length > 0;
+
+/**
+ * Persistencia por pestaña en `sessionStorage`: sobrevive a la recarga que hace el navegador móvil al volver
+ * de la cámara y se borra al cerrar la pestaña. Un valor corrupto o incompleto se descarta.
+ */
+export function persistenciaSessionStorage(clave: string): PersistenciaSesion {
+  const almacen = () => {
+    try {
+      return window.sessionStorage;
+    } catch {
+      return null;
+    }
+  };
+  return {
+    leer() {
+      try {
+        const datos = JSON.parse(almacen()?.getItem(clave) ?? 'null') as Partial<Sesion> | null;
+        const usuario = datos?.usuario;
+        if (
+          !datos ||
+          !textoNoVacio(datos.accessToken) ||
+          !textoNoVacio(datos.refreshToken) ||
+          datos.tokenType !== 'Bearer' ||
+          typeof datos.expiraEn !== 'number' ||
+          typeof datos.expiresIn !== 'number' ||
+          !usuario ||
+          !textoNoVacio(usuario.id) ||
+          typeof usuario.nombreCompleto !== 'string' ||
+          typeof usuario.correo !== 'string' ||
+          !Array.isArray(usuario.roles)
+        ) {
+          almacen()?.removeItem(clave);
+          return null;
+        }
+        return datos as Sesion;
+      } catch {
+        almacen()?.removeItem(clave);
+        return null;
+      }
+    },
+    guardar(sesion) {
+      try {
+        if (sesion) almacen()?.setItem(clave, JSON.stringify(sesion));
+        else almacen()?.removeItem(clave);
+      } catch {
+        /* Sin almacenamiento disponible, la sesión vive solo en memoria. */
+      }
+    },
+  };
+}
+
+/**
+ * Sesión independiente por app/pestaña. Por defecto solo vive en memoria; con `persistencia` conserva la sesión
+ * concedida (nunca el desafío) y, al restaurarla, la renueva si el JWT de acceso ya venció.
+ */
+export function crearGestorSesion(
+  acceso: AccesoSeguridad,
+  requiereGestor = false,
+  persistencia?: PersistenciaSesion,
+) {
+  const restaurada = persistencia?.leer() ?? null;
+  let estado: EstadoSesion = { sesion: restaurada, desafio: null, motivo: null, aviso: null };
   const oyentes = new Set<() => void>();
-  const tokensSesion = new Set<string>();
+  const tokensSesion = new Set<string>(restaurada ? [restaurada.accessToken] : []);
   let generacion = 0;
   let renovacion: Promise<string | null> | null = null;
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let activo = false;
   let cierre: Promise<void> | null = null;
   function publicar(cambios: Partial<EstadoSesion>) {
+    const anterior = estado.sesion;
     estado = { ...estado, ...cambios };
+    if (estado.sesion !== anterior) persistencia?.guardar(estado.sesion);
     oyentes.forEach((oyente) => oyente());
     programar();
   }

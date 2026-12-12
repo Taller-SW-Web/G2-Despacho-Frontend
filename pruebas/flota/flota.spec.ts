@@ -195,13 +195,14 @@ test('F-06: identifica la jornada histórica y la carga que bloquean la apertura
   await page.screenshot({ path: 'test-results/flota/conflicto-jornada-390.png', fullPage: true });
 });
 
-test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas o cerrarlas', async ({
+test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas, cerrarlas o regularizarlas', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const anterior = { ...jornadaPrueba, fecha: '2026-10-15' };
   const idSinCarga = '00000000-0000-4000-8000-000000000005';
   let cerrada = false;
+  let regularizada = false;
   const jornadaConCarga = {
     idJornada: anterior.idJornada,
     fecha: anterior.fecha,
@@ -223,7 +224,10 @@ test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas o cer
         contenido: [],
         totalElementos: 0,
         totalPaginas: 0,
-        jornadasAnterioresActivas: cerrada ? [jornadaConCarga] : [jornadaConCarga, jornadaSinCarga],
+        jornadasAnterioresActivas: [
+          ...(regularizada ? [] : [jornadaConCarga]),
+          ...(cerrada ? [] : [jornadaSinCarga]),
+        ],
       },
     }),
   );
@@ -249,14 +253,24 @@ test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas o cer
     });
   });
 
+  await page.route(`**/api/v1/jornadas/${anterior.idJornada}/regularizacion`, (ruta) => {
+    regularizada = true;
+    return ruta.fulfill({
+      json: { ...anterior, estado: 'CERRADA', cerradaEn: '2026-10-17T15:35:00Z' },
+    });
+  });
+
   await iniciarSesionGestor(page, '/jornadas?estadoOperativo=FUERA_DE_TURNO');
   const aviso = page.getByRole('region', { name: 'Jornadas anteriores sin cerrar' });
   await expect(aviso).toContainText('Ana Prueba · 15/10/2026 · TEST-01');
   await expect(aviso).toContainText('Luis Prueba · 16/10/2026 · DEF-456');
+  await expect(aviso.getByRole('button', { name: /Cerrar jornada anterior de Ana/ })).toHaveCount(
+    0,
+  );
   await expect(
-    aviso.getByRole('button', { name: /Cerrar jornada anterior de Ana/ }),
-  ).toBeDisabled();
-  await expect(aviso).toContainText('Resuelve la carga pendiente antes de cerrar.');
+    aviso.getByRole('button', { name: /Regularizar y cerrar jornada anterior de Ana/ }),
+  ).toBeEnabled();
+  await expect(aviso).toContainText('Tiene despachos pendientes');
   await page.screenshot({ path: 'test-results/flota/jornadas-anteriores-390.png', fullPage: true });
 
   await aviso.getByRole('button', { name: /Ver jornada anterior de Ana/ }).click();
@@ -274,6 +288,15 @@ test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas o cer
     .click();
   await expect(aviso).not.toContainText('Luis Prueba');
   await expect(aviso).toContainText('Ana Prueba');
+
+  await aviso.getByRole('button', { name: /Regularizar y cerrar jornada anterior de Ana/ }).click();
+  const regularizar = page.getByRole('dialog', { name: 'Regularizar jornada' });
+  await expect(regularizar).toContainText('No intentado');
+  expect(regularizada).toBe(false);
+  await page.screenshot({ path: 'test-results/flota/regularizar-jornada-390.png', fullPage: true });
+  await regularizar.getByRole('button', { name: 'Regularizar y cerrar', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Jornadas anteriores sin cerrar' })).toHaveCount(0);
+  expect(regularizada).toBe(true);
 });
 
 for (const ancho of [1440, 390]) {
