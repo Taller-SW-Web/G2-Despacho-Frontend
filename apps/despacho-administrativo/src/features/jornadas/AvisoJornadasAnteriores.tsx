@@ -7,11 +7,13 @@ export function AvisoJornadasAnteriores({
   habilitada,
   alVer,
   alCerrar,
+  alRegularizar,
 }: {
   jornadas: JornadaAnteriorActiva[];
   habilitada: boolean;
   alVer: (jornada: JornadaAnteriorActiva) => void;
   alCerrar: (jornada: JornadaAnteriorActiva) => void;
+  alRegularizar: (jornada: JornadaAnteriorActiva) => void;
 }) {
   return (
     <Alert
@@ -32,7 +34,10 @@ export function AvisoJornadasAnteriores({
                     {jornada.nombreRepartidor} · {fecha} · {jornada.placa}
                   </Text>
                   {jornada.pendientes && (
-                    <Text size="sm">Resuelve la carga pendiente antes de cerrar.</Text>
+                    <Text size="sm">
+                      Tiene despachos pendientes: regularízala para marcarlos como No intentado y
+                      cerrarla.
+                    </Text>
                   )}
                 </Stack>
                 <Group gap="xs">
@@ -47,18 +52,33 @@ export function AvisoJornadasAnteriores({
                   >
                     Ver jornada
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    mih={44}
-                    variant="subtle"
-                    color="red"
-                    disabled={!habilitada || jornada.pendientes}
-                    aria-label={`Cerrar jornada anterior de ${jornada.nombreRepartidor} del ${fecha}`}
-                    onClick={() => alCerrar(jornada)}
-                  >
-                    Cerrar jornada
-                  </Button>
+                  {jornada.pendientes ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      mih={44}
+                      variant="light"
+                      color="red"
+                      disabled={!habilitada}
+                      aria-label={`Regularizar y cerrar jornada anterior de ${jornada.nombreRepartidor} del ${fecha}`}
+                      onClick={() => alRegularizar(jornada)}
+                    >
+                      Regularizar y cerrar
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      mih={44}
+                      variant="subtle"
+                      color="red"
+                      disabled={!habilitada}
+                      aria-label={`Cerrar jornada anterior de ${jornada.nombreRepartidor} del ${fecha}`}
+                      onClick={() => alCerrar(jornada)}
+                    >
+                      Cerrar jornada
+                    </Button>
+                  )}
                 </Group>
               </Group>
             </li>

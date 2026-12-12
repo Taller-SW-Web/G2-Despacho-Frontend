@@ -25,9 +25,7 @@ Element.prototype.scrollIntoView = vi.fn();
 function montar(consulta = '') {
   return render(
     <MantineProvider theme={tema} env="test">
-      <MemoryRouter
-        initialEntries={['/jornadas' + consulta]}
-      >
+      <MemoryRouter initialEntries={['/jornadas' + consulta]}>
         <PaginaJornadas />
       </MemoryRouter>
     </MantineProvider>,
@@ -141,6 +139,58 @@ it('un cierre rechazado conserva jornada y muestra el conflicto sin inventar éx
   expect(await within(dialogo).findByText(/El recurso cambió/)).toBeVisible();
   expect(screen.getByText('Ana Jornada Prueba')).toBeVisible();
   expect(crear).toHaveBeenCalledExactlyOnceWith(`/api/v1/jornadas/${idsPrueba.jornada}/cierre`);
+});
+it('ES-F03-09: regulariza una jornada anterior con pendientes tras confirmar y refresca el monitoreo', async () => {
+  const usuario = userEvent.setup();
+  const anterior = {
+    idJornada: idsPrueba.jornada,
+    fecha: '2026-10-16',
+    nombreRepartidor: 'Ana Jornada Prueba',
+    placa: 'TEST-01',
+    pendientes: true,
+  };
+  const base = obtener.getMockImplementation()!;
+  obtener.mockImplementation(async (ruta: string, opciones?: unknown) =>
+    ruta === '/api/v1/flota/monitoreo'
+      ? { data: { ...structuredClone(monitoreoPrueba), jornadasAnterioresActivas: [anterior] } }
+      : base(ruta, opciones),
+  );
+  crear.mockResolvedValueOnce({
+    data: {
+      ...jornadaPrueba,
+      fecha: anterior.fecha,
+      estado: 'CERRADA',
+      cerradaEn: '2026-10-17T15:41:00Z',
+    },
+  });
+  montar();
+  const aviso = await screen.findByRole('region', { name: 'Jornadas anteriores sin cerrar' });
+  expect(
+    within(aviso).queryByRole('button', { name: /^Cerrar jornada anterior/ }),
+  ).not.toBeInTheDocument();
+  await usuario.click(
+    within(aviso).getByRole('button', {
+      name: 'Regularizar y cerrar jornada anterior de Ana Jornada Prueba del 16/10/2026',
+    }),
+  );
+  const dialogo = await screen.findByRole('dialog', { name: 'Regularizar jornada' });
+  expect(within(dialogo).getByText(/pasan a Fallido como No intentado/)).toBeVisible();
+  expect(crear).not.toHaveBeenCalled();
+  const consultasPrevias = obtener.mock.calls.filter(
+    ([r]) => r === '/api/v1/flota/monitoreo',
+  ).length;
+  await usuario.click(within(dialogo).getByRole('button', { name: 'Regularizar y cerrar' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: 'Regularizar jornada' })).not.toBeInTheDocument(),
+  );
+  expect(crear).toHaveBeenCalledExactlyOnceWith(
+    `/api/v1/jornadas/${idsPrueba.jornada}/regularizacion`,
+  );
+  await waitFor(() =>
+    expect(
+      obtener.mock.calls.filter(([r]) => r === '/api/v1/flota/monitoreo').length,
+    ).toBeGreaterThan(consultasPrevias),
+  );
 });
 it('consulta el detalle de la jornada seleccionada y muestra su zona y remanentes', async () => {
   const usuario = userEvent.setup();

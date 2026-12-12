@@ -52,6 +52,15 @@ export const cerrarJornada = async (cliente: ClienteApi, id: string) => {
     throw new Error('Cierre no verificable');
   return respuesta;
 };
+/** ES-F03-09: regulariza (pendientes a No intentado) y cierra una jornada de un día anterior. */
+export const regularizarJornada = async (cliente: ClienteApi, id: string) => {
+  const respuesta = jornadaRecibida.parse(
+    (await cliente.post(`/api/v1/jornadas/${encodeURIComponent(id)}/regularizacion`)).data,
+  );
+  if (respuesta.idJornada !== id || respuesta.estado !== 'CERRADA' || !respuesta.cerradaEn)
+    throw new Error('Regularización no verificable');
+  return respuesta;
+};
 export const consultarDetalle = async (cliente: ClienteApi, id: string, signal: AbortSignal) => {
   const respuesta = detalleRecibido.parse(
     (await cliente.get(`/api/v1/jornadas/${encodeURIComponent(id)}`, { signal })).data,
