@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ActionIcon,
@@ -11,7 +11,13 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import { IconFilterOff, IconSearch, IconX } from '@tabler/icons-react';
+import {
+  IconAdjustmentsHorizontal,
+  IconChevronDown,
+  IconFilterOff,
+  IconSearch,
+  IconX,
+} from '@tabler/icons-react';
 import type { FiltroActivoUi } from '../tipos-ui';
 import clases from './BarraFiltros.module.css';
 
@@ -50,6 +56,9 @@ export function BarraFiltros({
   alLimpiar,
 }: PropiedadesBarraFiltros) {
   const idBusqueda = useId();
+  const idPlegable = useId();
+  // UX-3 (H8): en móvil los controles adicionales se pliegan tras un botón con contador de activos.
+  const [abiertos, setAbiertos] = useState(false);
   const pendiente = useRef<{ temporizador: ReturnType<typeof setTimeout>; valor: string } | null>(
     null,
   );
@@ -126,7 +135,38 @@ export function BarraFiltros({
               }
             />
           )}
-          {controles && <div className={clases.adicionales}>{controles}</div>}
+          {controles && (
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              mih={44}
+              className={clases.alternar}
+              aria-expanded={abiertos}
+              aria-controls={idPlegable}
+              leftSection={<IconAdjustmentsHorizontal size={16} aria-hidden="true" />}
+              rightSection={
+                <IconChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className={clases.chevron}
+                  data-abierto={abiertos || undefined}
+                />
+              }
+              onClick={() => setAbiertos((actual) => !actual)}
+            >
+              {activos.length ? `Filtros (${activos.length})` : 'Filtros'}
+            </Button>
+          )}
+          {controles && (
+            <div
+              id={idPlegable}
+              className={clases.adicionales}
+              data-abierto={abiertos || undefined}
+            >
+              {controles}
+            </div>
+          )}
           <Button
             type="button"
             variant="subtle"
@@ -134,6 +174,7 @@ export function BarraFiltros({
             size="sm"
             mih={44}
             className={clases.limpiar}
+            data-plegable={controles && !abiertos ? true : undefined}
             leftSection={<IconFilterOff size={16} aria-hidden="true" />}
             disabled={!activos.length && !busqueda}
             onClick={() => {

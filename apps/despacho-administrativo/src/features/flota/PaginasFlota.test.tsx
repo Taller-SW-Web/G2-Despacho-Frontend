@@ -40,9 +40,7 @@ function Ubicacion() {
 function montar(tipo: 'repartidores' | 'furgonetas' = 'repartidores', consulta = '') {
   return render(
     <MantineProvider theme={tema} env="test">
-      <MemoryRouter
-        initialEntries={[`/${tipo}${consulta}`]}
-      >
+      <MemoryRouter initialEntries={[`/${tipo}${consulta}`]}>
         {tipo === 'repartidores' ? <PaginaRepartidores /> : <PaginaFurgonetas />}
         <Ubicacion />
       </MemoryRouter>
@@ -224,12 +222,42 @@ it('ES-F05-05: vincula con usuarioId sin crear cuenta global ni solicitar contra
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
+it.each([
+  [409, 'DESP_ERROR_USUARIO_NO_HABILITADO', 'Confirma con el administrador'],
+  [503, 'DESP_ERROR_SEGURIDAD_NO_DISPONIBLE', 'No se guardó el vínculo'],
+  [502, 'DESP_ERROR_RESPUESTA_SEGURIDAD_INVALIDA', 'No se guardó el vínculo'],
+] as const)(
+  'ES-F05-05: conserva el formulario ante rechazo conocido %s/%s',
+  async (status, code, texto) => {
+    const usuario = userEvent.setup();
+    editar.mockRejectedValue({
+      isAxiosError: true,
+      response: { status, data: { code, detail: 'SECRETO_INTERNO' } },
+    });
+    montar();
+    await screen.findByText('Ana Prueba');
+    await usuario.click(screen.getByRole('button', { name: 'Más acciones para Ana Prueba' }));
+    await usuario.click(await screen.findByRole('menuitem', { name: 'Vincular cuenta' }));
+    const campo = screen.getByLabelText('Identificador de usuario', { exact: false });
+    await usuario.type(campo, '2f31c1b1-7568-41b8-bf91-342db68431df');
+    expect(screen.getByText(/el backend comprueba en Seguridad/)).toBeVisible();
+    await usuario.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(new RegExp(texto))).toBeVisible();
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(campo).toHaveValue('2f31c1b1-7568-41b8-bf91-342db68431df');
+    expect(campo).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled();
+    expect(editar).toHaveBeenCalledOnce();
+    expect(screen.queryByText('SECRETO_INTERNO')).not.toBeInTheDocument();
+  },
+);
+
 it('ES-F05-08: conserva la placa y envía solo límites, sin alterar la capacidad de jornadas activas', async () => {
   const usuario = userEvent.setup();
   editar.mockResolvedValue({ data: { ...furgonetaPrueba, capacidadPesoKg: 600 } });
   montar('furgonetas');
   await screen.findByText('ABC-123');
-  await usuario.click(screen.getByRole('button', { name: 'Editar furgoneta ABC-123' }));
+  await usuario.click(screen.getByRole('button', { name: 'Editar vehículo ABC-123' }));
   expect(
     screen.getByLabelText('Placa', { exact: false, selector: 'input[readonly]' }),
   ).toHaveAttribute('readonly');
@@ -356,7 +384,7 @@ it('ES-F05-06: diferencia vacío de cero, rechaza paquetes fraccionarios y enví
   crear.mockResolvedValue({ data: furgonetaPrueba });
   montar('furgonetas');
   await screen.findByText('ABC-123');
-  await usuario.click(screen.getByRole('button', { name: 'Nueva furgoneta' }));
+  await usuario.click(screen.getByRole('button', { name: 'Nuevo vehículo' }));
   const formulario = within(screen.getByRole('dialog'));
   const peso = formulario.getByLabelText('Límite de peso (kg)', { exact: false });
   expect(peso).toHaveValue('');
@@ -386,8 +414,8 @@ it('una respuesta incompleta nunca se convierte en un catálogo vacío', async (
   expect(
     await screen.findByText('La información recibida no se pudo verificar. Reintenta la consulta.'),
   ).toBeVisible();
-  expect(screen.queryByText('Aún no hay furgonetas registradas')).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Nueva furgoneta' })).toBeDisabled();
+  expect(screen.queryByText('Aún no hay vehículos registrados')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Nuevo vehículo' })).toBeDisabled();
 });
 
 it('una edición inexistente conserva el formulario y ofrece actualizar, sin inventar éxito', async () => {
@@ -454,7 +482,7 @@ it.each(['?placa=ABCDEFGHIJK', '?pagina=2147483648'])(
     montar('furgonetas', consulta);
     expect(await screen.findByText('Revisa los filtros de la URL')).toBeVisible();
     expect(obtener).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Nueva furgoneta' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Nuevo vehículo' })).toBeDisabled();
   },
 );
 
@@ -486,7 +514,7 @@ it('F-05 rechaza precisión y capacidad fuera de rango y conserva los mínimos v
   });
   montar('furgonetas');
   await screen.findByText('ABC-123');
-  await usuario.click(screen.getByRole('button', { name: 'Nueva furgoneta' }));
+  await usuario.click(screen.getByRole('button', { name: 'Nuevo vehículo' }));
   const formulario = within(screen.getByRole('dialog'));
   await usuario.type(formulario.getByLabelText('Placa', { exact: false }), 'CAP-001');
   const peso = formulario.getByLabelText('Límite de peso (kg)', { exact: false });
@@ -521,7 +549,7 @@ it('F-05 conserva los límites al editar una furgoneta inexistente', async () =>
   editar.mockRejectedValue(falloPrueba(404));
   montar('furgonetas');
   await screen.findByText('ABC-123');
-  await usuario.click(screen.getByRole('button', { name: 'Editar furgoneta ABC-123' }));
+  await usuario.click(screen.getByRole('button', { name: 'Editar vehículo ABC-123' }));
   await usuario.click(screen.getByRole('button', { name: 'Guardar' }));
   expect(
     await screen.findByText('El registro ya no está disponible. Actualiza el listado.'),

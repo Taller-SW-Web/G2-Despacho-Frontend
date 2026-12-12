@@ -84,7 +84,7 @@ export function DetalleJornada({
           {jornada && (
             <Stack gap="lg">
               <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md">
-                <Dato etiqueta="Furgoneta">
+                <Dato etiqueta="Vehículo">
                   <Text fw={600} className={clases.placa}>
                     {jornada.placa}
                   </Text>

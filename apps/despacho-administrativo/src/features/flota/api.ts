@@ -71,6 +71,18 @@ export function estadoHttp(error: unknown): number | undefined {
 export function sinPermiso(error: unknown): boolean {
   return [401, 403].includes(estadoHttp(error) ?? 0);
 }
+/** Estos rechazos de Operación ocurren antes de guardar un vínculo nuevo (contrato §4.1.3). */
+function mensajeValidacionCuenta(error: unknown): string | undefined {
+  if (!axios.isAxiosError(error)) return undefined;
+  const estado = error.response?.status;
+  const codigo = error.response?.data?.code;
+  if (estado === 409 && codigo === 'DESP_ERROR_USUARIO_NO_HABILITADO')
+    return 'No se pudo habilitar el vínculo con esa cuenta. Confirma con el administrador de Seguridad el identificador y su activación.';
+  if (estado === 503 && codigo === 'DESP_ERROR_SEGURIDAD_NO_DISPONIBLE')
+    return 'No se pudo consultar Seguridad. No se guardó el vínculo. Inténtalo más tarde; si persiste, contacta al administrador.';
+  if (estado === 502 && codigo === 'DESP_ERROR_RESPUESTA_SEGURIDAD_INVALIDA')
+    return 'No se pudo validar la respuesta de Seguridad. No se guardó el vínculo. Contacta al administrador antes de volver a intentar.';
+}
 /** No se muestran detail, trazas ni mensajes técnicos que devuelva un servicio. */
 export function mensajeError(
   error: unknown,
@@ -79,6 +91,10 @@ export function mensajeError(
   const estado = estadoHttp(error);
   if (sinPermiso(error))
     return 'Tu sesión no permite acceder a estos datos. Inicia sesión con una cuenta autorizada.';
+  if (operacion === 'vinculacion') {
+    const mensaje = mensajeValidacionCuenta(error);
+    if (mensaje) return mensaje;
+  }
   if (estado === 404) return 'El registro ya no está disponible. Actualiza el listado.';
   if (estado === 409) {
     if (operacion === 'registro')
@@ -97,7 +113,11 @@ export function mensajeError(
     return 'No pudimos confirmar el resultado. Consulta el listado antes de volver a enviar la operación.';
   return 'No se pudo completar la consulta. Comprueba tu conexión y vuelve a intentarlo.';
 }
-export function resultadoDesconocido(error: unknown): boolean {
+export function resultadoDesconocido(
+  error: unknown,
+  operacion?: Parameters<typeof mensajeError>[1],
+): boolean {
+  if (operacion === 'vinculacion' && mensajeValidacionCuenta(error)) return false;
   const estado = estadoHttp(error);
   return !estado || estado >= 500;
 }

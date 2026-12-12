@@ -18,6 +18,7 @@ import { PanelTarifa } from './features/zonas/PanelTarifa';
 import { PaginaDistritos } from './features/distritos/PaginaDistritos';
 import { useSesion } from './sesion/SesionProveedor';
 import { PaginaAcceso } from './sesion/PaginaAcceso';
+import { PasswordDespacho } from './sesion/PasswordDespacho';
 import { PaginaRepartidores } from './features/flota/PaginaRepartidores';
 import { PaginaFurgonetas } from './features/flota/PaginaFurgonetas';
 import { PaginaProgramacion } from './features/programacion/PaginaProgramacion';
@@ -60,7 +61,7 @@ const secciones = [
   {
     ruta: '/furgonetas',
     titulo: 'Vehículos',
-    descripcion: 'Catálogo de furgonetas · F-05',
+    descripcion: 'Catálogo de vehículos · F-05',
     endpoint: 'GET /api/v1/furgonetas',
     Icono: IconTruck,
   },
@@ -142,6 +143,7 @@ export function Aplicacion() {
       }
       alNavegar={(_, ruta) => navegar(ruta)}
     >
+      {sesion.sesion && !sesion.modoDemo && <PasswordDespacho cambio />}
       {import.meta.env.DEV && (
         <Box
           component="aside"

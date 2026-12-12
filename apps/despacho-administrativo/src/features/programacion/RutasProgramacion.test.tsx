@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
@@ -109,6 +109,17 @@ it('habilita la pestaña y consulta la ruta real por las rutas públicas, con es
   expect(screen.getByText('Posición histórica fija; solo lectura.')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Subir DSP-RUTA-2' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Reasignar DSP-RUTA-2' })).not.toBeInTheDocument();
+});
+it('UX-4: lista las jornadas de hoy con su ocupación y abre la ruta desde la tarjeta', async () => {
+  const usuario = userEvent.setup();
+  montar();
+  await usuario.click(screen.getByRole('tab', { name: 'Rutas por repartidor' }));
+  const lista = await screen.findByRole('list', { name: 'Jornadas de hoy' });
+  const [primera] = within(lista).getAllByRole('button', { name: /^Ver ruta de / });
+  expect(primera).toHaveAttribute('aria-pressed', 'false');
+  await usuario.click(primera);
+  await screen.findByText('TRK-RUTA-1 · Pedido PED-RUTA-1');
+  expect(primera).toHaveAttribute('aria-pressed', 'true');
 });
 it('reordena con teclado, descarta sin enviar y guarda una sola vez con versión de ruta y UUID', async () => {
   const usuario = userEvent.setup();

@@ -85,7 +85,7 @@ function PanelFurgonetas() {
             variant="subtle"
             mih={44}
             disabled={!consulta.confirmada}
-            aria-label={`Editar furgoneta ${fila.placa}`}
+            aria-label={`Editar vehículo ${fila.placa}`}
             onClick={() => establecerSeleccion({ tipo: 'editar', furgoneta: fila })}
           >
             Editar
@@ -107,9 +107,9 @@ function PanelFurgonetas() {
   ];
   return (
     <CatalogoFlota
-      titulo="Furgonetas"
+      titulo="Vehículos"
       subtitulo="Administra los vehículos, sus límites de carga y su estado de registro."
-      etiquetaNuevo="Nueva furgoneta"
+      etiquetaNuevo="Nuevo vehículo"
       consulta={consulta}
       definiciones={definiciones}
       columnas={columnas}

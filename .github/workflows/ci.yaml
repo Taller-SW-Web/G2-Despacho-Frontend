@@ -45,6 +45,8 @@ jobs:
             comando: npm run test:f02:e2e
           - comprobacion: e2e-flota
             comando: npm run test:flota:e2e
+          - comprobacion: e2e-password
+            comando: npm run test:password:e2e
     steps:
       - name: Obtener el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -65,7 +67,7 @@ jobs:
         if: startsWith(matrix.comprobacion, 'e2e-')
         run: npx playwright install --with-deps chromium
 
-      # F-02 intercepta las APIs; F-01 y F-04 requieren entornos backend aislados.
+      # F-02, flota y contraseñas interceptan las APIs; F-01/F-04 requieren backend aislado.
       - name: Ejecutar la comprobación
         run: ${{ matrix.comando }}
 

@@ -40,7 +40,7 @@ export function FormularioFurgoneta({
     establecerTocados((anteriores) => ({ ...anteriores, [campo]: true }));
   return (
     <ModalFormularioFlota
-      titulo={furgoneta ? 'Editar furgoneta' : 'Nueva furgoneta'}
+      titulo={furgoneta ? 'Editar vehículo' : 'Nuevo vehículo'}
       {...operacion}
       invalido={!validacion.success}
       alCerrar={alCerrar}
@@ -59,8 +59,8 @@ export function FormularioFurgoneta({
             id: `furgoneta-${confirmado.idFurgoneta}`,
             tipo: 'exito',
             mensaje: furgoneta
-              ? 'Límites de la furgoneta actualizados para jornadas futuras.'
-              : 'Furgoneta registrada correctamente.',
+              ? 'Límites del vehículo actualizados para jornadas futuras.'
+              : 'Vehículo registrado correctamente.',
           });
           alGuardar();
         });

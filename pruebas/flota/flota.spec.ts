@@ -182,11 +182,11 @@ test('F-06: identifica la jornada histórica y la carga que bloquean la apertura
   await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Abrir jornada' });
   await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-  await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+  await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
   await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
   await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const alerta = dialogo.getByRole('alert').filter({ hasText: 'No se pudo abrir la jornada' });
-  await expect(alerta).toContainText('Jornada activa del 15/10/2026 · Furgoneta ANT-123');
+  await expect(alerta).toContainText('Jornada activa del 15/10/2026 · Vehículo ANT-123');
   await expect(alerta).toContainText('Bloquea al repartidor seleccionado.');
   await expect(alerta).toContainText('2 despachos pendientes · TRK-001, TRK-002');
   await expect(alerta).toContainText('2 reservas de capacidad activas');
@@ -277,10 +277,37 @@ test('F-06: advierte en Hoy sobre jornadas anteriores y permite revisarlas o cer
 });
 
 for (const ancho of [1440, 390]) {
-  test(`F-05: alta, edición, vinculación local y baja de repartidor a ${ancho}px`, async ({
+  test(`F-05: alta, edición, rechazos de Seguridad, vinculación y baja a ${ancho}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
+    const rechazos = [
+      {
+        status: 409,
+        code: 'DESP_ERROR_USUARIO_NO_HABILITADO',
+        mensaje: 'Confirma con el administrador',
+      },
+      {
+        status: 503,
+        code: 'DESP_ERROR_SEGURIDAD_NO_DISPONIBLE',
+        mensaje: 'No se guardó el vínculo',
+      },
+      {
+        status: 502,
+        code: 'DESP_ERROR_RESPUESTA_SEGURIDAD_INVALIDA',
+        mensaje: 'No se guardó el vínculo',
+      },
+    ];
+    let rechazados = 0;
+    await page.route('**/api/v1/repartidores/*/vinculacion', async (ruta) => {
+      const rechazo = rechazos[rechazados];
+      if (!rechazo) return ruta.fallback();
+      rechazados++;
+      return ruta.fulfill({
+        status: rechazo.status,
+        json: { code: rechazo.code, detail: 'SECRETO_INTERNO' },
+      });
+    });
     await iniciarSesionGestor(page, '/repartidores');
     await page.getByRole('button', { name: 'Nuevo repartidor', exact: true }).click();
     const dialogo = page.getByRole('dialog');
@@ -308,6 +335,20 @@ for (const ancho of [1440, 390]) {
     await dialogo
       .getByRole('textbox', { name: 'Identificador de usuario', exact: false })
       .fill('00000000-0000-4000-8000-000000000013');
+    await expect(dialogo).toContainText('el backend comprueba en Seguridad');
+    for (const [indice, rechazo] of rechazos.entries()) {
+      await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
+      await expect(
+        dialogo.getByRole('alert', { name: 'No se pudo completar la operación', exact: true }),
+      ).toContainText(rechazo.mensaje);
+      await expect(dialogo).not.toContainText('SECRETO_INTERNO');
+      await expect(
+        dialogo.getByRole('textbox', { name: 'Identificador de usuario', exact: false }),
+      ).toHaveValue('00000000-0000-4000-8000-000000000013');
+      await expect(dialogo.getByRole('button', { name: 'Guardar', exact: true })).toBeEnabled();
+      await expect(fila).toContainText('Vinculación pendiente');
+      expect(rechazados).toBe(indice + 1);
+    }
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(fila).toContainText('Vinculado');
     await fila.getByRole('button', { name: 'Más acciones para Nuevo Operador' }).click();
@@ -323,7 +364,7 @@ for (const ancho of [1440, 390]) {
   test(`F-05: registrar, editar y rehabilitar furgoneta a ${ancho}px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await iniciarSesionGestor(page, '/furgonetas');
-    await page.getByRole('button', { name: 'Nueva furgoneta', exact: true }).click();
+    await page.getByRole('button', { name: 'Nuevo vehículo', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     for (const [campo, valor] of [
       ['Placa', 'NUEVA-01'],
@@ -335,7 +376,7 @@ for (const ancho of [1440, 390]) {
     }
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     const fila = page.getByRole('row').filter({ hasText: 'NUEVA-01' });
-    await fila.getByRole('button', { name: 'Editar furgoneta NUEVA-01' }).click();
+    await fila.getByRole('button', { name: 'Editar vehículo NUEVA-01' }).click();
     await dialogo.getByRole('textbox', { name: 'Límite de peso (kg)', exact: false }).fill('200');
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(fila).toContainText('200');
@@ -358,7 +399,7 @@ for (const ancho of [1440, 390]) {
     await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-    await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+    await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
     await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
     await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     await expect(dialogo).not.toBeVisible();

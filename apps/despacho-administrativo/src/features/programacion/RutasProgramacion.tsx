@@ -6,7 +6,9 @@ import {
   Card,
   Group,
   Select,
+  SimpleGrid,
   Skeleton,
+  UnstyledButton,
   Stack,
   Text,
   Title,
@@ -15,6 +17,7 @@ import { IconArrowDown, IconArrowUp, IconGripVertical } from '@tabler/icons-reac
 import {
   BadgeEstado,
   BarraAccionesFija,
+  BarraOcupacion,
   EstadoVista,
   notificarOperacion,
 } from '@despacho/componentes-compartidos';
@@ -76,6 +79,46 @@ export function RutasProgramacion({
         }))}
         onChange={(id) => elegir(catalogo.datos?.find((j) => j.idJornada === id) ?? null)}
       />
+      {!catalogo.error && (catalogo.datos?.length ?? 0) > 0 && (
+        // UX-4 (H6, H1; §21.D-P3): quién está en jornada y su carga, sin abrir el desplegable.
+        <SimpleGrid
+          cols={{ base: 1, sm: 2, lg: 3 }}
+          spacing="sm"
+          role="list"
+          aria-label="Jornadas de hoy"
+        >
+          {catalogo.datos?.map((j) => {
+            const elegida = jornada?.idJornada === j.idJornada;
+            return (
+              <div role="listitem" key={j.idJornada}>
+                <UnstyledButton
+                  className={clases.jornadaRuta}
+                  data-elegida={elegida || undefined}
+                  aria-pressed={elegida}
+                  aria-label={`Ver ruta de ${j.nombre}, ${j.placa}`}
+                  disabled={ocupada}
+                  onClick={() => elegir(j)}
+                >
+                  <Group justify="space-between" wrap="nowrap" gap="xs">
+                    <Text fw={600} truncate>
+                      {j.nombre}
+                    </Text>
+                    <Text size="sm" c="dimmed" className="ia-num" style={{ whiteSpace: 'nowrap' }}>
+                      {j.placa}
+                    </Text>
+                  </Group>
+                  <BarraOcupacion
+                    metrica="paquetes"
+                    usado={j.ocupacion.paquetes}
+                    limite={j.limites.paquetes}
+                    variante="compacta"
+                  />
+                </UnstyledButton>
+              </div>
+            );
+          })}
+        </SimpleGrid>
+      )}
       {catalogo.error && (
         <Alert color="red.8" title="No se pudieron consultar las jornadas" role="alert">
           <Text>{catalogo.error.mensaje}</Text>

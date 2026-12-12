@@ -1,0 +1,62 @@
+/* SYSTEM-DESIGN §4.3, §9 y §22.E-P1: la pantalla de acceso usa surface/ink con texto inverse. */
+.fondo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ia-color-surface-ink);
+  color: var(--ia-color-text-inverse);
+}
+
+/* Motivo de líneas de velocidad (§9): decorativo, diagonales a ~115° en primary, volt y signal. */
+.fondo[data-lineas-velocidad]::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 46px,
+      var(--ia-color-action-primary) 46px 48px,
+      transparent 48px 120px
+    ),
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 88px,
+      var(--ia-color-accent-volt) 88px 89px,
+      transparent 89px 210px
+    ),
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 150px,
+      var(--ia-color-accent-signal) 150px 151px,
+      transparent 151px 260px
+    );
+  mask-image: linear-gradient(180deg, #000 0%, transparent 55%, transparent 70%, #000 100%);
+}
+
+/* §3.4: versión inversa (blanca) sobre ink, igual que la barra lateral administrativa. */
+.logo {
+  display: block;
+  width: 176px;
+  height: 52px;
+  object-fit: cover;
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+/* La tarjeta del formulario es blanca: su contenido vuelve a text/primary. */
+.tarjeta {
+  color: var(--ia-color-text-primary);
+}
+
+.titulo.titulo {
+  color: var(--ia-color-text-inverse);
+}
+
+.subtitulo.subtitulo {
+  color: var(--ia-color-text-inverse);
+  opacity: 0.85;
+}
