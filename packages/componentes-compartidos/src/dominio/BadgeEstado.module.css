@@ -25,7 +25,8 @@
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  overflow-wrap: anywhere;
+  /* Divide entre palabras; una sola palabra ("Activo") no se parte en la tabla. */
+  overflow-wrap: break-word;
   line-height: 1.4;
 }
 

@@ -5,10 +5,16 @@
 .limpiar { flex: 0 0 auto; align-self: flex-end; }
 .activos { flex: 1; min-width: 0; }
 .entrada { min-height: 44px; }
+.controles .alternar { display: none; }
+.chevron { transition: transform 150ms ease; }
+.chevron[data-abierto] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 
 @media (max-width: 35.99em) {
   .controles { flex-direction: column; align-items: stretch; }
   .busqueda, .adicionales { flex: none; width: 100%; }
   .limpiar { width: 100%; }
+  .controles .alternar { display: inline-flex; width: 100%; }
+  .adicionales:not([data-abierto]), .limpiar[data-plegable] { display: none; }
   .adicionales > :global(.mantine-Group-root) { flex-direction: column; align-items: stretch; }
 }

@@ -8,7 +8,12 @@ Ambas apps ofrecen recuperación desde el login y cambio de contraseña desde la
 La recuperación envía el correo a G7; el enlace abre su pantalla existente de restablecimiento,
 no una pantalla de Despacho. Usan `VITE_SEGURIDAD_URL` o el Gateway con `SEGURIDAD_URL`
 configurado. El doble local no implementa contraseñas: para probar correo se necesita G7 autorizado.
-Pruebas de interfaz con API interceptada: `npx playwright test --config playwright.password.config.ts`.
+Pruebas de interfaz con API interceptada: `npm run test:password:e2e` (también en CI).
+Cubren recuperación y cambio autenticado en ambas apps a 390, 1024 y 1440 píxeles.
+El cambio está disponible desde la sesión; en la PWA se abre con el icono de llave de
+las pantallas principales, sin añadir acciones a la cabecera de detalle. Una contraseña
+actual incorrecta conserva la sesión; `TOKEN_INVALIDO` retira la sesión y vuelve al acceso.
+Estas pruebas no acreditan correo ni restablecimiento real en G7.
 
 Requisitos: Node.js 20 o superior, npm 10 o superior y el [Compose del backend](https://github.com/Taller-SW-Web/G2-Despacho-Backend#arranque-local) para usar APIs locales.
 
@@ -40,6 +45,11 @@ Las plantillas de [Administración](./apps/despacho-administrativo/.env.example)
 - **Herramientas de desarrollo:** `/desarrollo/f01` conserva el probador de cobertura y el generador de sesión temporal. Para recorrer la PWA sin backend, usar `VITE_MODO_DEMO=true` y el usuario de demostración `repartidor.prueba` con la clave ficticia anterior. La demo guarda sus datos en memoria.
 
 El acceso habitual mantiene la sesión en memoria y pide volver a ingresar al recargar. Para una integración con G7 se deshabilita el buzón temporal con `VITE_SEGURIDAD_LOCAL=false`. Los requisitos del acceso humano se mantienen en el [contrato de integración](https://github.com/Taller-SW-Web/G2-Despacho-Specs/blob/main/integraciones/api-contract.md#86-acceso-humano-de-ambas-aplicaciones).
+
+Al vincular una cuenta nueva, el backend consulta su estado en Seguridad. El formulario distingue
+cuenta no habilitada, servicio no disponible y respuesta inválida, conserva el UUID y no reenvía
+automáticamente. Estos rechazos conocidos no confirman un vínculo ni cierran la sesión del gestor.
+Una respuesta de resultado incierto mantiene el flujo conservador de consultar el listado.
 
 ## Pruebas y construcción
 

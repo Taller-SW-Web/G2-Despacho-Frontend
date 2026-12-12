@@ -36,7 +36,7 @@ export function ConfirmacionEstadoFlota({
   return (
     <ModalConfirmacion
       abierto
-      titulo={baja ? 'Dar de baja al repartidor' : 'Cambiar estado de furgoneta'}
+      titulo={baja ? 'Dar de baja al repartidor' : 'Cambiar estado del vehículo'}
       descripcion={
         baja
           ? 'Se conservará su historial. No podrá recibir nuevas asignaciones ni operar como repartidor. Esta baja no desactiva su cuenta global.'

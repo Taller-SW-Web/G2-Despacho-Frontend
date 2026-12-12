@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Modal, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Modal,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
+import { IconKey } from '@tabler/icons-react';
 
 type Politica = {
   longitudMinima: number;
@@ -13,10 +23,12 @@ type Propiedades = {
   politica: () => Promise<Politica>;
   recuperar: (correo: string) => Promise<void>;
   cambiar?: (actual: string, nueva: string) => Promise<void>;
+  /** Acción compacta de 44 px sobre la cabecera oscura del repartidor. */
+  enCabecera?: boolean;
 };
 
 /** No persiste secretos ni realiza restablecimiento: el correo conduce a la pantalla de G7. */
-export function PasswordCuenta({ politica, recuperar, cambiar }: Propiedades) {
+export function PasswordCuenta({ politica, recuperar, cambiar, enCabecera = false }: Propiedades) {
   const [abierto, setAbierto] = useState(false);
   const [correo, setCorreo] = useState('');
   const [actual, setActual] = useState('');
@@ -109,9 +121,22 @@ export function PasswordCuenta({ politica, recuperar, cambiar }: Propiedades) {
   const titulo = cambiar ? 'Cambiar contraseña' : 'Olvidé mi contraseña';
   return (
     <>
-      <Button variant="default" size="xs" onClick={() => setAbierto(true)}>
-        {titulo}
-      </Button>
+      {enCabecera ? (
+        <ActionIcon
+          size={44}
+          variant="transparent"
+          color="white"
+          aria-label={titulo}
+          title={titulo}
+          onClick={() => setAbierto(true)}
+        >
+          <IconKey size={22} aria-hidden="true" />
+        </ActionIcon>
+      ) : (
+        <Button variant="default" size="xs" onClick={() => setAbierto(true)}>
+          {titulo}
+        </Button>
+      )}
       <Modal
         opened={abierto}
         onClose={cerrar}

@@ -103,14 +103,14 @@ export function FormularioJornada({
                       <List.Item key={jornada.idJornada}>
                         <Text fw={600}>
                           Jornada {jornada.estado === 'ACTIVA' ? 'activa' : 'cerrada'} del{' '}
-                          {fechaLegible(jornada.fecha)} · Furgoneta {jornada.placa}
+                          {fechaLegible(jornada.fecha)} · Vehículo {jornada.placa}
                         </Text>
                         <Text size="sm">
                           {jornada.bloqueaRepartidor && jornada.bloqueaFurgoneta
-                            ? 'Bloquea al repartidor y a la furgoneta seleccionados.'
+                            ? 'Bloquea al repartidor y al vehículo seleccionados.'
                             : jornada.bloqueaRepartidor
                               ? 'Bloquea al repartidor seleccionado.'
-                              : 'Bloquea a la furgoneta seleccionada.'}
+                              : 'Bloquea al vehículo seleccionado.'}
                         </Text>
                         <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
                           {jornada.despachosPendientes.length === 1
@@ -165,7 +165,7 @@ export function FormularioJornada({
                   value={fechaLegible(fecha)}
                   readOnly
                   required
-                  description="Fecha actual de Operación en America/Bogota."
+                  description="Fecha de hoy en hora de Lima."
                 />
                 <Select
                   label="Repartidor"
@@ -181,7 +181,7 @@ export function FormularioJornada({
                   nothingFoundMessage="No hay repartidores activos y vinculados"
                 />
                 <Select
-                  label="Furgoneta"
+                  label="Vehículo"
                   required
                   searchable
                   clearable
@@ -191,7 +191,7 @@ export function FormularioJornada({
                     seleccionarFurgoneta(id);
                     operacion.limpiarError();
                   }}
-                  nothingFoundMessage="No hay furgonetas disponibles"
+                  nothingFoundMessage="No hay vehículos disponibles"
                 />
                 <Select
                   label="Zona"

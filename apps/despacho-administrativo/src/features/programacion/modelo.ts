@@ -186,9 +186,14 @@ export function diaSiguiente(fecha: string) {
 }
 export const formatoNumero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 20 });
 export const formatoInstante = new Intl.DateTimeFormat('es-PE', {
+  // §5.5: fecha dd/mm/aaaa y hora de 24 h.
   timeZone: 'America/Lima',
-  dateStyle: 'short',
-  timeStyle: 'short',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
 export const formatearFecha = (fecha: string) => fecha.split('-').reverse().join('/');
 export function dimensionesExcedidas(repartidor: RepartidorDisponible, despacho: Pendiente) {

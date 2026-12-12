@@ -1,19 +1,22 @@
 import { useCallback, type ReactNode } from 'react';
-import { Badge, Button, Card, Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Badge, Card, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import {
   IconAlertTriangle,
   IconArrowBackUp,
   IconCircleCheck,
   IconClock,
-  IconLogout,
   IconPackage,
 } from '@tabler/icons-react';
 import { EstadoVista } from '@despacho/componentes-compartidos';
 import { useOperacion } from '../api/ContextoOperacion';
 import { esNoIntentado } from '../api/tipos';
-import { CargandoTarjetas, ErrorConsulta, Pantalla } from '../componentes/Pantalla';
+import {
+  BotonCerrarSesion,
+  CargandoTarjetas,
+  ErrorConsulta,
+  Pantalla,
+} from '../componentes/Pantalla';
 import { useConsulta } from '../componentes/useConsulta';
-import { useSesion } from '../sesion/SesionProveedor';
 import { formatearHora } from '../utilidades/formato';
 import clases from './PaginaResumen.module.css';
 
@@ -42,7 +45,6 @@ function Indicador({
 /** 11 · Resumen de jornada. Contrato ampliado: hora de cierre y paquetes a devolver al centro. */
 export function PaginaResumen() {
   const operacion = useOperacion();
-  const { cerrar } = useSesion();
   const cargar = useCallback(
     (signal: AbortSignal) => operacion.consultarResumen(signal),
     [operacion],
@@ -136,17 +138,7 @@ export function PaginaResumen() {
           )}
         </Stack>
       )}
-      {consulta.estado !== 'cargando' && (
-        <Button
-          variant="subtle"
-          color="gray"
-          leftSection={<IconLogout size={18} />}
-          onClick={() => cerrar('manual')}
-          mt="lg"
-        >
-          Cerrar sesión
-        </Button>
-      )}
+      {consulta.estado !== 'cargando' && <BotonCerrarSesion variante="boton" />}
     </Pantalla>
   );
 }

@@ -15,10 +15,11 @@ export function PaginaAcceso() {
   if (sesion) return <Navigate to={destino} replace />;
   return (
     <FormularioAcceso
-      titulo="Despacho"
+      titulo="Despacho — Repartidor"
+      subtitulo={MODO_DEMO ? 'Demostración · Clave: Ruta2026!' : 'Ingresa para ver tu ruta del día'}
       accionesCuenta={!MODO_DEMO ? <PasswordDespacho /> : undefined}
-      subtitulo={MODO_DEMO ? 'Demostración · Clave: Ruta2026!' : 'Aplicación del repartidor'}
       local={SEGURIDAD_LOCAL}
+      lineasVelocidad
       desafio={estado.desafio}
       aviso={estado.aviso}
       alIngresar={gestor.iniciar}

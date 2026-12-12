@@ -61,7 +61,7 @@ const secciones = [
   {
     ruta: '/furgonetas',
     titulo: 'Vehículos',
-    descripcion: 'Catálogo de furgonetas · F-05',
+    descripcion: 'Catálogo de vehículos · F-05',
     endpoint: 'GET /api/v1/furgonetas',
     Icono: IconTruck,
   },

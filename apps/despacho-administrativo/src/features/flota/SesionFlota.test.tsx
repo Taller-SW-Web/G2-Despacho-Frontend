@@ -37,7 +37,7 @@ const escenarios = [
     tipo: 'furgonetas',
     fila: furgonetaPrueba,
     etiqueta: 'ABC-123',
-    editar: 'Editar furgoneta ABC-123',
+    editar: 'Editar vehículo ABC-123',
     siguiente: { ...furgonetaPrueba, placa: 'NUEVA-01' },
     nombreSiguiente: 'NUEVA-01',
   },

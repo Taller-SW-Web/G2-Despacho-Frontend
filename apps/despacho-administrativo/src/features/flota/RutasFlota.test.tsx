@@ -38,7 +38,7 @@ vi.mock('../../cliente/useClienteApi', () => {
 
 it.each([
   ['/repartidores', 'Repartidores', 'Ana Prueba', 'Repartidores'],
-  ['/furgonetas', 'Furgonetas', 'ABC-123', 'Vehículos'],
+  ['/furgonetas', 'Vehículos', 'ABC-123', 'Vehículos'],
   ['/flota', 'Repartidores', 'Ana Prueba', 'Repartidores'],
 ])(
   'integra %s en el shell con un main y un destino activo',

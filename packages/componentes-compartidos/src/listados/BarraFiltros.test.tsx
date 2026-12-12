@@ -128,4 +128,23 @@ describe('CR-06 BarraFiltros', () => {
     expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent('Consultando…');
   });
+
+  it('UX-3: el botón Filtros cuenta los activos y despliega los controles adicionales', () => {
+    render(
+      <BarraFiltros
+        controles={<TextInput label="Zona" />}
+        activos={[{ id: 'zona', etiqueta: 'Zona: Norte' }]}
+        alQuitarFiltro={vi.fn()}
+        alLimpiar={vi.fn()}
+      />,
+      { wrapper: Proveedor },
+    );
+    const alternar = screen.getByRole('button', { name: 'Filtros (1)' });
+    expect(alternar).toHaveAttribute('aria-expanded', 'false');
+    const plegable = document.getElementById(alternar.getAttribute('aria-controls') ?? '');
+    expect(plegable).toContainElement(screen.getByRole('textbox', { name: 'Zona' }));
+    fireEvent.click(alternar);
+    expect(alternar).toHaveAttribute('aria-expanded', 'true');
+    expect(plegable).toHaveAttribute('data-abierto');
+  });
 });

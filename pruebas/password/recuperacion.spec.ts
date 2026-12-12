@@ -18,6 +18,8 @@ for (const app of [
         await ruta.fulfill({ status: 202, body: '' });
       });
       await page.goto(app.url);
+      if (ancho === 390)
+        await page.screenshot({ path: test.info().outputPath('acceso-movil.png'), fullPage: true });
       await page.getByRole('button', { name: 'Olvidé mi contraseña' }).click();
       await page.getByLabel('Correo', { exact: true }).last().fill('ficticio@example.invalid');
       await page.getByRole('button', { name: 'Solicitar enlace' }).click();

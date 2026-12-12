@@ -4,7 +4,7 @@ import {
   IconAlertCircle,
   IconAlertTriangle,
   IconCircleCheck,
-  IconLogout2,
+  IconDoorExit,
   IconMoon,
   IconPackage,
 } from '@tabler/icons-react';
@@ -143,7 +143,7 @@ export function PaginaCierre() {
           <Button
             fullWidth
             size="lg"
-            leftSection={<IconLogout2 size={20} />}
+            leftSection={<IconDoorExit size={20} />}
             onClick={() => {
               setError(null);
               setConfirmando(true);

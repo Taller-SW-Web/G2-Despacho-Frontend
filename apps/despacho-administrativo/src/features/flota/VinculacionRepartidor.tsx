@@ -54,9 +54,9 @@ export function VinculacionRepartidor({
         repartidor puede tener una cuenta sin roles globales.
       </Alert>
       <Text size="sm">
-        Vincular guarda el identificador en Despacho; no comprueba la activación de la cuenta en
-        Seguridad. Confirma esa activación antes de abrir una jornada. La cuenta vinculada no se
-        puede sustituir desde este formulario.
+        Antes de una vinculación nueva, el backend comprueba en Seguridad que la cuenta exista y
+        esté activa. Repetir un vínculo confirmado no vuelve a consultar su estado. La cuenta
+        vinculada no se puede sustituir desde este formulario.
       </Text>
       <TextInput
         label="Identificador de usuario"

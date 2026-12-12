@@ -13,9 +13,9 @@ export function PaginaAcceso() {
   if (sesion) return <Navigate to={destino} replace />;
   return (
     <FormularioAcceso
-      titulo="Despacho"
+      titulo="Despacho — Administración"
+      subtitulo="Acceso del Gestor de Despacho"
       accionesCuenta={<PasswordDespacho />}
-      subtitulo="Administración · Acceso del gestor"
       local={SEGURIDAD_LOCAL}
       desafio={desafio}
       aviso={aviso}

@@ -6,6 +6,6 @@
 .posicion { flex: 0 0 40px; width: 40px; height: 40px; line-height: 40px; border-radius: 50%; background: var(--ia-color-surface-ink); color: var(--ia-color-text-inverse); }
 .tarjeta[data-variante='resuelto'] .posicion { background: var(--mantine-color-white); color: var(--ia-color-text-secondary); }
 .siguiente { align-self: flex-start; text-transform: none; }
-.codigo { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.codigo { min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .direccion { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .tarjeta { transition: none; } }

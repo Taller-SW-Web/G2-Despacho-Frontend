@@ -8,14 +8,22 @@ export function PasswordDespacho({ cambio = false }: { cambio?: boolean }) {
   const { gestor } = useSesion();
   return (
     <PasswordCuenta
+      enCabecera={cambio}
       politica={api.politica}
       recuperar={api.recuperar}
       cambiar={
         cambio
           ? async (actual, nueva) => {
-              const token = await gestor.prepararToken();
-              if (!token) throw new ErrorSesion('TOKEN_INVALIDO', 'Vuelve a iniciar sesión.', 401);
-              await api.cambiar(token, actual, nueva);
+              try {
+                const token = await gestor.prepararToken();
+                if (!token)
+                  throw new ErrorSesion('TOKEN_INVALIDO', 'Vuelve a iniciar sesión.', 401);
+                await api.cambiar(token, actual, nueva);
+              } catch (error) {
+                if (error instanceof ErrorSesion && error.codigo === 'TOKEN_INVALIDO')
+                  gestor.invalidar();
+                throw error;
+              }
             }
           : undefined
       }

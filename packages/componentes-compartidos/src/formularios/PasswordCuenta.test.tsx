@@ -51,3 +51,18 @@ it('conserva la sesión ante contraseña incorrecta y limpia los secretos', asyn
   await waitFor(() => expect(screen.getByLabelText('Contraseña actual')).toHaveValue(''));
   expect(cambiar).toHaveBeenCalledOnce();
 });
+
+it('ofrece una acción accesible compacta sin consultar la política hasta abrir', async () => {
+  const politica = vi.fn(async () => reglas);
+  render(
+    <MantineProvider>
+      <PasswordCuenta enCabecera politica={politica} recuperar={vi.fn()} cambiar={vi.fn()} />
+    </MantineProvider>,
+  );
+  const boton = screen.getByRole('button', { name: 'Cambiar contraseña' });
+  expect(boton).toHaveAttribute('title', 'Cambiar contraseña');
+  expect(politica).not.toHaveBeenCalled();
+  fireEvent.click(boton);
+  await screen.findByText(/Mínimo 12 caracteres/);
+  expect(politica).toHaveBeenCalledOnce();
+});
