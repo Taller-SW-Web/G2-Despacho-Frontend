@@ -13,6 +13,7 @@ it('un desafío nuevo usa la hora actual aunque la pantalla de ingreso lleve abi
     alVerificar: vi.fn(async () => {}),
     alReenviar: vi.fn(async () => {}),
     alCancelar: vi.fn(),
+    accionesCuenta: <button type="button">Olvidé mi contraseña</button>,
   };
   const { rerender, unmount } = render(
     <MantineProvider env="test">
@@ -20,6 +21,8 @@ it('un desafío nuevo usa la hora actual aunque la pantalla de ingreso lleve abi
     </MantineProvider>,
   );
   try {
+    expect(screen.getByRole('img', { name: 'Inka Athletics' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Olvidé mi contraseña' })).toBeVisible();
     vi.setSystemTime(new Date('2026-11-05T17:10:00Z'));
     const desafio = {
       venceEn: Date.now() + 300000,
@@ -35,6 +38,7 @@ it('un desafío nuevo usa la hora actual aunque la pantalla de ingreso lleve abi
     );
     expect(screen.getByRole('status')).toHaveTextContent('Vence en 5:00.');
     expect(screen.getByRole('status')).not.toHaveTextContent('15:00');
+    expect(screen.queryByRole('button', { name: 'Olvidé mi contraseña' })).not.toBeInTheDocument();
   } finally {
     unmount();
     vi.useRealTimers();

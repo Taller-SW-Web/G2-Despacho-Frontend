@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ActionIcon, Button, Group, Skeleton, Stack } from '@mantine/core';
 import { useSesion } from '../sesion/SesionProveedor';
+import { PasswordDespacho } from '../sesion/PasswordDespacho';
+import { MODO_DEMO } from '../config';
 import { IconChartBar, IconDoorExit, IconLogout, IconRoute } from '@tabler/icons-react';
 import {
   EstadoVista,
@@ -116,6 +118,7 @@ export function Pantalla({
       accionesFijas={acciones}
       accionEncabezado={
         <Group gap={4} wrap="nowrap">
+          {seccion && !MODO_DEMO && <PasswordDespacho cambio />}
           {accionEncabezado}
           {/* §22.E-P3: las vistas de detalle solo llevan regreso, código y estado en el encabezado. */}
           {seccion && <BotonCerrarSesion variante="icono" />}

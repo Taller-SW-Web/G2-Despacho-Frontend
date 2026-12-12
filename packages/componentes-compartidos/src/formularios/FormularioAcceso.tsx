@@ -34,6 +34,7 @@ export type FormularioAccesoProps = {
   alVerificar: (codigo: string) => Promise<void>;
   alReenviar: () => Promise<void>;
   alCancelar: () => void;
+  accionesCuenta?: import('react').ReactNode;
 };
 
 /** Vista controlada: el consumidor resuelve transporte, sesión y permisos. */
@@ -48,6 +49,7 @@ export function FormularioAcceso({
   alVerificar,
   alReenviar,
   alCancelar,
+  accionesCuenta,
 }: FormularioAccesoProps) {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -259,6 +261,7 @@ export function FormularioAcceso({
           )}
         </Stack>
       </Paper>
+      {!desafio && accionesCuenta}
     </Stack>
   );
 }

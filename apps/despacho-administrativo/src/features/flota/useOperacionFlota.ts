@@ -41,7 +41,7 @@ export function useOperacionFlota(alDenegar: () => void) {
         establecerError(mensajeError(error, operacion));
         establecerCampos(camposRechazados(error));
         establecerConflicto(estadoHttp(error) === 409);
-        establecerDesconocido(resultadoDesconocido(error));
+        establecerDesconocido(resultadoDesconocido(error, operacion));
       }
     } finally {
       bloqueo.current = false;
