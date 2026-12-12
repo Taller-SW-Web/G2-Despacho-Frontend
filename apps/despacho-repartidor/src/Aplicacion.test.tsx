@@ -13,6 +13,30 @@ import type { PuertoOperacion } from './api/tipos';
 import { SesionProveedor, useSesion } from './sesion/SesionProveedor';
 
 vi.mock('./evidencia/optimizarFoto', () => ({ optimizarFoto: async (archivo: File) => archivo }));
+// JSDOM no implementa IndexedDB: las fotos del borrador se guardan en un mapa que sobrevive al remontaje,
+// como IndexedDB sobrevive a la recarga real. Los campos de texto usan el sessionStorage real.
+const { fotosBorrador } = vi.hoisted(() => ({ fotosBorrador: new Map<string, File>() }));
+vi.mock('./evidencia/borrador', async (importar) => {
+  const real = await importar<typeof import('./evidencia/borrador')>();
+  return {
+    ...real,
+    leerFotoBorrador: async (alcance: string) => fotosBorrador.get(alcance) ?? null,
+    guardarFotoBorrador: async (alcance: string, foto: File) => {
+      fotosBorrador.set(alcance, foto);
+    },
+    borrarFotoBorrador: async (alcance: string) => {
+      fotosBorrador.delete(alcance);
+    },
+    limpiarBorrador: (alcance: string, campos: string[]) => {
+      campos.forEach((campo) => real.guardarCampoBorrador(`${alcance}:${campo}`, null));
+      fotosBorrador.delete(alcance);
+    },
+    limpiarTodosLosBorradores: async () => {
+      fotosBorrador.clear();
+      await real.limpiarTodosLosBorradores();
+    },
+  };
+});
 vi.mock('@despacho/cliente-api/sesion', async (importar) => {
   const real = await importar<typeof import('@despacho/cliente-api/sesion')>();
   return {
@@ -79,6 +103,7 @@ function iniciarSesionGuardada() {
 
 beforeEach(() => {
   prepararSesion = false;
+  fotosBorrador.clear();
   localStorage.clear();
   sessionStorage.clear();
   // JSDOM no implementa URLs de objetos; la previsualización solo necesita una cadena.
@@ -146,6 +171,64 @@ describe('acceso', () => {
       await screen.findByText('Tu sesión terminó. Inicia sesión de nuevo.'),
     ).toBeInTheDocument();
     expect(localStorage.getItem('despacho.token')).toBeNull();
+  });
+});
+
+describe('recarga del navegador al volver de la cámara', () => {
+  it('conserva la sesión, la foto y el nombre; al registrar limpia el borrador', async () => {
+    iniciarSesionGuardada();
+    const usuario = userEvent.setup();
+    const puerto = espiar(crearOperacionDemo());
+    await puerto.iniciarTraslado(ASIGNADO, 'clave');
+    const ruta = `/repartidor/despachos/${ASIGNADO}/entrega`;
+    const primera = montar(ruta, puerto);
+    await screen.findByRole('button', { name: 'Confirmar entrega' });
+    await usuario.upload(document.querySelector('input[type="file"]') as HTMLInputElement, foto());
+    await screen.findByText(/Foto optimizada/);
+    await usuario.type(screen.getByLabelText('Nombre de quien recibe (opcional)'), 'Carlos Quispe');
+    expect(sessionStorage.getItem('despacho.repartidor.sesion')).toContain('refresco');
+
+    // El sistema operativo descarta la pestaña: todo lo que estaba en memoria se pierde.
+    primera.unmount();
+    prepararSesion = false;
+    montar(ruta, puerto);
+    expect(await screen.findByText(/Foto optimizada · 586 KB/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Correo electrónico')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Nombre de quien recibe (opcional)')).toHaveValue('Carlos Quispe');
+
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar entrega' }));
+    expect(await screen.findByRole('heading', { name: 'Mi ruta' })).toBeInTheDocument();
+    expect(vi.mocked(puerto.registrarEntrega).mock.calls[0][2]).toMatchObject({
+      recibidoPor: 'Carlos Quispe',
+    });
+    expect(fotosBorrador.size).toBe(0);
+    expect(Object.keys(sessionStorage).filter((c) => c.startsWith('despacho.borrador.'))).toEqual(
+      [],
+    );
+  });
+
+  it('cerrar sesión borra la sesión guardada y los borradores del equipo', async () => {
+    iniciarSesionGuardada();
+    const usuario = userEvent.setup();
+    const puerto = espiar(crearOperacionDemo());
+    await puerto.iniciarTraslado(ASIGNADO, 'clave');
+    const vista = montar(`/repartidor/despachos/${ASIGNADO}/fallo`, puerto);
+    await screen.findByRole('button', { name: 'Registrar fallo' });
+    await usuario.upload(document.querySelector('input[type="file"]') as HTMLInputElement, foto());
+    await usuario.type(screen.getByLabelText('Comentario (opcional)'), 'Nadie respondió');
+    await waitFor(() => expect(fotosBorrador.size).toBe(1));
+    expect(sessionStorage.getItem(`despacho.borrador.fallo:${ASIGNADO}:comentario`)).toBe(
+      'Nadie respondió',
+    );
+    vista.unmount();
+    montar('/repartidor/ruta', puerto);
+    await screen.findByRole('heading', { name: 'Mi ruta' });
+    await usuario.click(screen.getAllByRole('button', { name: 'Cerrar sesión' })[0]);
+    const dialogo = await screen.findByRole('dialog', { name: '¿Cerrar sesión?' });
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Cerrar sesión' }));
+    await waitFor(() => expect(sessionStorage.getItem('despacho.repartidor.sesion')).toBeNull());
+    expect(fotosBorrador.size).toBe(0);
+    expect(sessionStorage.getItem(`despacho.borrador.fallo:${ASIGNADO}:comentario`)).toBeNull();
   });
 });
 

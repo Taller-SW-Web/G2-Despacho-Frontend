@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FaseCapturaEvidencia } from '@despacho/componentes-compartidos';
 import { useOperacion } from '../api/ContextoOperacion';
 import { aErrorOperacion } from '../api/errores';
 import type { TipoEvidencia } from '../api/tipos';
 import { optimizarFoto } from './optimizarFoto';
+import { borrarFotoBorrador, guardarFotoBorrador, leerFotoBorrador } from './borrador';
 
 export type EstadoEvidencia = {
   foto: File | null;
@@ -14,7 +15,8 @@ export type EstadoEvidencia = {
 
 /**
  * Captura → optimización → carga. La foto subida se reutiliza en los reintentos del comando;
- * solo una foto nueva solicita otra autorización de carga.
+ * solo una foto nueva solicita otra autorización de carga. La foto optimizada se guarda como borrador para
+ * recuperarla si el navegador recarga la pestaña al volver de la cámara.
  */
 export function useEvidencia(idDespacho: string, tipo: TipoEvidencia, optimizar = optimizarFoto) {
   const operacion = useOperacion();
@@ -26,6 +28,20 @@ export function useEvidencia(idDespacho: string, tipo: TipoEvidencia, optimizar 
   });
   const idEvidencia = useRef<{ foto: File; id: string } | null>(null);
   const generacion = useRef(0);
+  const alcance = `${tipo.toLowerCase()}:${idDespacho}`;
+
+  useEffect(() => {
+    // Restaura el borrador solo si el repartidor no eligió otra foto mientras se leía.
+    const inicial = generacion.current;
+    let vigente = true;
+    void leerFotoBorrador(alcance).then((foto) => {
+      if (vigente && foto && inicial === generacion.current)
+        setEstado({ foto, fase: 'lista', progreso: null, error: undefined });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [alcance]);
 
   const seleccionar = useCallback(
     async (archivo: File) => {
@@ -35,8 +51,10 @@ export function useEvidencia(idDespacho: string, tipo: TipoEvidencia, optimizar 
       setEstado({ foto: null, fase: 'procesando', progreso: null, error: undefined });
       try {
         const foto = await optimizar(archivo);
-        if (actual === generacion.current)
+        if (actual === generacion.current) {
           setEstado({ foto, fase: 'lista', progreso: null, error: undefined });
+          void guardarFotoBorrador(alcance, foto);
+        }
       } catch (error) {
         if (actual === generacion.current)
           setEstado({
@@ -48,14 +66,15 @@ export function useEvidencia(idDespacho: string, tipo: TipoEvidencia, optimizar 
           });
       }
     },
-    [optimizar],
+    [optimizar, alcance],
   );
 
   const descartar = useCallback(() => {
     generacion.current++;
     idEvidencia.current = null;
     setEstado({ foto: null, fase: 'vacia', progreso: null, error: undefined });
-  }, []);
+    void borrarFotoBorrador(alcance);
+  }, [alcance]);
 
   /** Devuelve el idEvidencia de la foto actual, subiéndola solo si aún no se subió. */
   const asegurarCarga = useCallback(async (): Promise<string> => {

@@ -12,12 +12,16 @@ import {
   crearAccesoSeguridad,
   crearGestorSesion,
   ErrorSesion,
+  persistenciaSessionStorage,
   type GestorSesion,
   type Sesion,
 } from '@despacho/cliente-api/sesion';
 import { MODO_DEMO, URL_SEGURIDAD } from '../config';
 import { iniciarSesionDemo } from '../api/operacionDemo';
+import { limpiarTodosLosBorradores } from '../evidencia/borrador';
 
+/** sessionStorage: se borra al cerrar la pestaña o la sesión. */
+export const CLAVE_SESION = 'despacho.repartidor.sesion';
 export type MotivoCierre = 'manual' | 'expirada' | null;
 export const SEGURIDAD_LOCAL =
   import.meta.env.DEV &&
@@ -46,7 +50,12 @@ function crearGestor() {
       throw new ErrorSesion('REFRESCO_INVALIDO', 'Vuelve a ingresar a la demostración.', 401);
     };
   }
-  return crearGestorSesion(acceso);
+  // La recarga al volver de la cámara no debe expulsar al repartidor: la sesión se conserva por pestaña.
+  return crearGestorSesion(
+    acceso,
+    false,
+    MODO_DEMO ? undefined : persistenciaSessionStorage(CLAVE_SESION),
+  );
 }
 type ContextoSesion = {
   sesion: { token: string; expiraEn: number; usuario: string } | null;
@@ -67,7 +76,11 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
   const cerrar = useCallback(
     (motivo?: Exclude<MotivoCierre, null>) => {
       if (motivo === 'expirada') gestor.invalidar();
-      else void gestor.cerrar();
+      else {
+        // Un cierre de sesión voluntario no deja fotos ni datos de entregas en el equipo.
+        void limpiarTodosLosBorradores();
+        void gestor.cerrar();
+      }
     },
     [gestor],
   );
@@ -77,7 +90,7 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
         (clave) => localStorage.removeItem(clave),
       );
     } catch {
-      /* La sesión actual solo usa memoria. */
+      /* Claves heredadas de versiones que usaban localStorage. */
     }
   }, []);
   const valor = useMemo<ContextoSesion>(
