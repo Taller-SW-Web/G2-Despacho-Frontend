@@ -92,7 +92,7 @@ it('muestra el listado con CP agrupados y exige confirmar la desactivación', as
   expect(screen.getByText('Sin tarifa configurada')).toBeVisible();
   await usuario.click(screen.getByRole('button', { name: 'Desactivar Zona Norte' }));
   expect(cliente.patch).not.toHaveBeenCalled();
-  await usuario.click(screen.getByRole('button', { name: 'Desactivar zona' }));
+  await usuario.click(await screen.findByRole('button', { name: 'Desactivar zona' }));
   await waitFor(() =>
     expect(cliente.patch).toHaveBeenCalledWith('/api/v1/zonas/zona-1/estado', {
       estado: 'INACTIVO',

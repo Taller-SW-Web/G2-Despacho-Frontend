@@ -113,7 +113,7 @@ it('abre jornada usando catálogos reales del contrato y conserva el resultado i
   );
   for (const [nombre, etiqueta] of [
     ['Repartidor', `${repartidorPrueba.nombres} ${repartidorPrueba.apellidos}`],
-    ['Furgoneta', furgonetaPrueba.placa],
+    ['Vehículo', furgonetaPrueba.placa],
     ['Zona', 'Zona Prueba'],
   ]) {
     await usuario.click(within(dialogo).getByRole('combobox', { name: new RegExp(`^${nombre}`) }));

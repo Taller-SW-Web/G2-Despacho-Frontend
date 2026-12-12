@@ -7,7 +7,8 @@ import { useOperacion } from '../api/ContextoOperacion';
 import { esNoIntentado, esPendiente, type DespachoRuta } from '../api/tipos';
 import { CargandoTarjetas, ErrorConsulta, Pantalla } from '../componentes/Pantalla';
 import { useConsulta } from '../componentes/useConsulta';
-import { etiquetaIntento, formatearHora } from '../utilidades/formato';
+import { useSesion } from '../sesion/SesionProveedor';
+import { etiquetaIntento, formatearHora, saludoRuta } from '../utilidades/formato';
 import clases from './PaginaRuta.module.css';
 
 /** Texto del resultado con su hora; los datos personales ya no llegan para estos estados. */
@@ -36,6 +37,7 @@ export function complementoResultado(
 export function PaginaRuta() {
   const operacion = useOperacion();
   const navigate = useNavigate();
+  const { sesion } = useSesion();
   const cargar = useCallback((signal: AbortSignal) => operacion.consultarRuta(signal), [operacion]);
   const { consulta, recargar } = useConsulta(cargar);
   const cargarPendientes = useCallback(
@@ -97,6 +99,9 @@ export function PaginaRuta() {
         ) : undefined
       }
     >
+      <Text size="lg" fw={600} mb="md">
+        {saludoRuta(sesion?.usuario)}
+      </Text>
       {consulta.estado === 'cargando' && <CargandoTarjetas />}
       {consulta.estado === 'error' && (
         <ErrorConsulta error={consulta.error} alReintentar={recargar} />

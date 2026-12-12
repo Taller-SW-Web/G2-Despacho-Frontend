@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ActionIcon,
   Alert,
   Button,
+  Flex,
   Group,
   Select,
   SimpleGrid,
@@ -386,56 +386,59 @@ export function PaginaZonas() {
           const inactiva = zona.estado === 'INACTIVO';
           return (
             <>
-              <Group gap="xs" wrap="nowrap">
-                <Tooltip label="Ver composición geográfica">
-                  <ActionIcon
-                    variant="subtle"
-                    aria-label={`Mapa de ${zona.nombre}`}
-                    onClick={() => setZonaEnMapa(zona.id)}
-                  >
-                    <IconMap size={18} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip label="Editar zona">
-                  <ActionIcon
-                    variant="subtle"
-                    aria-label={`Editar ${zona.nombre}`}
-                    onClick={() => navegar(`/zonas/${zona.id}/editar`)}
-                  >
-                    <IconEdit size={18} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip
-                  label={
-                    inactiva ? 'Activa la zona para configurar su tarifa' : 'Configurar tarifas'
+              {/* En < 1200 px se apilan para que la columna fija de acciones (UX-2) sea estrecha. */}
+              <Flex
+                gap={4}
+                direction={{ base: 'column', lg: 'row' }}
+                align={{ base: 'flex-start', lg: 'center' }}
+              >
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  leftSection={<IconMap size={16} aria-hidden="true" />}
+                  aria-label={`Mapa de ${zona.nombre}`}
+                  onClick={() => setZonaEnMapa(zona.id)}
+                >
+                  Mapa
+                </Button>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  leftSection={<IconEdit size={16} aria-hidden="true" />}
+                  aria-label={`Editar ${zona.nombre}`}
+                  onClick={() => navegar(`/zonas/${zona.id}/editar`)}
+                >
+                  Editar
+                </Button>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  disabled={inactiva}
+                  leftSection={<IconReceipt2 size={16} aria-hidden="true" />}
+                  aria-label={`Tarifas de ${zona.nombre}`}
+                  onClick={() =>
+                    navegar(`/zonas/${zona.id}/tarifas${parametros.size ? `?${parametros}` : ''}`)
                   }
                 >
-                  <span>
-                    <ActionIcon
-                      variant="subtle"
-                      disabled={inactiva}
-                      aria-label={`Tarifas de ${zona.nombre}`}
-                      onClick={() =>
-                        navegar(
-                          `/zonas/${zona.id}/tarifas${parametros.size ? `?${parametros}` : ''}`,
-                        )
-                      }
-                    >
-                      <IconReceipt2 size={18} />
-                    </ActionIcon>
-                  </span>
-                </Tooltip>
-                <Tooltip label={inactiva ? 'Activar zona' : 'Desactivar zona'}>
-                  <ActionIcon
-                    variant="subtle"
-                    color={inactiva ? undefined : 'red'}
-                    aria-label={`${inactiva ? 'Activar' : 'Desactivar'} ${zona.nombre}`}
-                    onClick={() => solicitarEstado(zona, inactiva ? 'ACTIVO' : 'INACTIVO')}
-                  >
-                    {inactiva ? <IconToggleRight size={18} /> : <IconToggleLeft size={18} />}
-                  </ActionIcon>
-                </Tooltip>
-              </Group>
+                  Tarifas
+                </Button>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  color={inactiva ? undefined : 'red'}
+                  leftSection={
+                    inactiva ? (
+                      <IconToggleRight size={16} aria-hidden="true" />
+                    ) : (
+                      <IconToggleLeft size={16} aria-hidden="true" />
+                    )
+                  }
+                  aria-label={`${inactiva ? 'Activar' : 'Desactivar'} ${zona.nombre}`}
+                  onClick={() => solicitarEstado(zona, inactiva ? 'ACTIVO' : 'INACTIVO')}
+                >
+                  {inactiva ? 'Activar' : 'Desactivar'}
+                </Button>
+              </Flex>
               {inactiva && (
                 <Text size="xs" c="dimmed">
                   Activa la zona para configurar su tarifa

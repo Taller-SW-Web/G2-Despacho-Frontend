@@ -21,7 +21,9 @@
 .listado th:nth-child(7) { width: 8%; }
 .listado th:nth-child(8) { width: 12%; }
 .listado th:nth-child(9) { width: 13%; }
-.codigo, .identificador { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.identificador { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* DS-4 (§5.5): el código de rastreo nunca se corta en dos líneas. */
+.codigo { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .evidencia { display: inline-flex; padding: var(--mantine-spacing-xs); color: var(--ia-color-info-default); background: var(--ia-color-info-background); border-radius: var(--mantine-radius-sm); }
 .sinEvidencia { color: var(--ia-color-text-secondary); }
 .acciones button { width: 100%; height: auto; min-height: 44px; }

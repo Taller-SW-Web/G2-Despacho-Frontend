@@ -182,11 +182,11 @@ test('F-06: identifica la jornada histórica y la carga que bloquean la apertura
   await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const dialogo = page.getByRole('dialog', { name: 'Abrir jornada' });
   await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-  await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+  await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
   await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
   await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
   const alerta = dialogo.getByRole('alert').filter({ hasText: 'No se pudo abrir la jornada' });
-  await expect(alerta).toContainText('Jornada activa del 15/10/2026 · Furgoneta ANT-123');
+  await expect(alerta).toContainText('Jornada activa del 15/10/2026 · Vehículo ANT-123');
   await expect(alerta).toContainText('Bloquea al repartidor seleccionado.');
   await expect(alerta).toContainText('2 despachos pendientes · TRK-001, TRK-002');
   await expect(alerta).toContainText('2 reservas de capacidad activas');
@@ -323,7 +323,7 @@ for (const ancho of [1440, 390]) {
   test(`F-05: registrar, editar y rehabilitar furgoneta a ${ancho}px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await iniciarSesionGestor(page, '/furgonetas');
-    await page.getByRole('button', { name: 'Nueva furgoneta', exact: true }).click();
+    await page.getByRole('button', { name: 'Nuevo vehículo', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     for (const [campo, valor] of [
       ['Placa', 'NUEVA-01'],
@@ -335,7 +335,7 @@ for (const ancho of [1440, 390]) {
     }
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     const fila = page.getByRole('row').filter({ hasText: 'NUEVA-01' });
-    await fila.getByRole('button', { name: 'Editar furgoneta NUEVA-01' }).click();
+    await fila.getByRole('button', { name: 'Editar vehículo NUEVA-01' }).click();
     await dialogo.getByRole('textbox', { name: 'Límite de peso (kg)', exact: false }).fill('200');
     await dialogo.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect(fila).toContainText('200');
@@ -358,7 +358,7 @@ for (const ancho of [1440, 390]) {
     await page.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     const dialogo = page.getByRole('dialog');
     await seleccionar(page, dialogo, 'Repartidor', 'Ana Prueba');
-    await seleccionar(page, dialogo, 'Furgoneta', 'ABC-123');
+    await seleccionar(page, dialogo, 'Vehículo', 'ABC-123');
     await seleccionar(page, dialogo, 'Zona', 'Zona de prueba');
     await dialogo.getByRole('button', { name: 'Abrir jornada', exact: true }).click();
     await expect(dialogo).not.toBeVisible();

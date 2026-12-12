@@ -7,6 +7,8 @@
 .intentos { flex-basis: 100%; }
 .direccion { max-width: 200px; }
 .codigo { font-weight: 500; font-variant-numeric: tabular-nums; }
+/* DS-4 (§5.5): el código de rastreo no se corta aunque la celda permita partir el texto. */
+.pagina :global(td) .codigo { white-space: nowrap; overflow-wrap: normal; }
 .simulado :global(.mantine-Badge-root) { border: 1px dashed var(--ia-color-text-disabled); }
 .pagina :global(td), .pagina :global(th) { padding-inline: 8px; }
 .pagina :global(td) { overflow-wrap: anywhere; }
@@ -23,6 +25,10 @@
 .candidatosRuta > * { flex-shrink: 0; }
 .capacidad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--mantine-spacing-md); }
 .capacidad p { font-variant-numeric: tabular-nums; }
+.jornadaRuta { display: flex; flex-direction: column; gap: var(--mantine-spacing-xs); width: 100%; min-height: 44px; padding: var(--mantine-spacing-sm) var(--mantine-spacing-md); border: 1px solid var(--ia-color-border-default, var(--mantine-color-gray-3)); border-radius: var(--mantine-radius-md); background: var(--mantine-color-white); }
+.jornadaRuta:hover:not(:disabled) { background: var(--ia-color-surface-cloud); }
+.jornadaRuta[data-elegida] { border-color: var(--mantine-color-orange-8); box-shadow: inset 0 0 0 1px var(--mantine-color-orange-8); }
+.jornadaRuta:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (min-width: 768px) and (max-width: 1199px) {
   .direccion { max-width: 140px; }
 }

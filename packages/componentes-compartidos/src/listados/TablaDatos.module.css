@@ -16,6 +16,13 @@
   .tabla [data-prioridad='secundaria'] { display: none; }
 }
 
+/* UX-2 (H7, H6): cuando la tabla se desplaza en horizontal (< 1200 px) las acciones quedan visibles al borde derecho. */
+@media (max-width: 74.99em) {
+  .tabla [data-acciones] { position: sticky; right: 0; z-index: 1; background: var(--mantine-color-white); box-shadow: -8px 0 8px -8px rgb(0 0 0 / 18%); }
+  .tabla thead [data-acciones] { background: var(--ia-color-surface-cloud-subtle); }
+  .tabla :global(.mantine-Table-tbody) tr:hover [data-acciones] { background: var(--ia-color-surface-cloud); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tabla :global(.mantine-Skeleton-root)::after { animation: none; }
 }

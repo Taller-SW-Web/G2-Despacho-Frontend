@@ -177,7 +177,7 @@ function PanelJornadas() {
     },
     {
       id: 'vehiculo',
-      encabezado: 'Furgoneta y zona',
+      encabezado: 'Vehículo y zona',
       celda: (fila) =>
         fila.jornada ? (
           <Stack gap={2}>
@@ -434,7 +434,7 @@ function PanelJornadas() {
                       <EstadoVista
                         estado="vacio"
                         titulo="No hay repartidores con jornada para esta fecha"
-                        descripcion="Usa «Abrir jornada» para asignar una furgoneta y una zona a un repartidor."
+                        descripcion="Usa «Abrir jornada» para asignar un vehículo y una zona a un repartidor."
                       />
                     )
                   }
