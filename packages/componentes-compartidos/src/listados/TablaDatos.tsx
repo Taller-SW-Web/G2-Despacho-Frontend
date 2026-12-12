@@ -45,6 +45,8 @@ export type PropiedadesTablaDatos<Fila> = {
   renderizarEstado?: (estado: EstadoConsulta) => ReactNode;
   estiloFila?: (fila: Fila) => CSSProperties;
   anchoMinimo?: number;
+  /** Limita el área desplazable y mantiene la cabecera visible; los números se expresan en píxeles. */
+  alturaMaxima?: number | string;
 };
 
 /** CR-07: solicita orden/página sin ordenar, recortar ni volver a paginar las filas recibidas. */
@@ -64,6 +66,7 @@ export function TablaDatos<Fila>({
   renderizarEstado,
   estiloFila,
   anchoMinimo = 1000,
+  alturaMaxima,
   tamaniosPagina = [20, 50, 100],
   paginacionNumerada = false,
 }: PropiedadesTablaDatos<Fila>) {
@@ -109,7 +112,8 @@ export function TablaDatos<Fila>({
         )}
         {muestraTabla ? (
           <Box
-            className={clases.desplazamiento}
+            className={`${clases.desplazamiento}${alturaMaxima !== undefined ? ` ${clases.conAlturaMaxima}` : ''}`}
+            style={{ maxHeight: alturaMaxima }}
             tabIndex={0}
             role="region"
             aria-label={`Tabla desplazable: ${tituloAccesible}`}

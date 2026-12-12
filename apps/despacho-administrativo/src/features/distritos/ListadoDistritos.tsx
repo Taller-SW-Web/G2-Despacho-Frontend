@@ -86,6 +86,7 @@ export function ListadoDistritos({
         columnas={columnas}
         tituloAccesible="Catálogo de distritos"
         anchoMinimo={780}
+        alturaMaxima={480}
         estado={consulta === 'datos' ? (filas.length ? 'datos' : 'sinResultados') : consulta}
         estiloFila={(d) =>
           seleccionado === d.id ? { background: 'var(--ia-color-accent-signal-soft)' } : {}
