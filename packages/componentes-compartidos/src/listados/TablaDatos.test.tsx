@@ -37,6 +37,21 @@ const base = {
 };
 
 describe('CR-07 TablaDatos', () => {
+  it('limita el área desplazable sin recortar filas y permite retirar el límite', () => {
+    const { rerender } = render(<TablaDatos {...base} alturaMaxima={480} />, {
+      wrapper: Proveedor,
+    });
+    const region = screen.getByRole('region', { name: 'Tabla desplazable: Cola de pendientes' });
+    expect(region).toHaveStyle({ maxHeight: '480px' });
+    expect(within(region).getAllByRole('row')).toHaveLength(filas.length + 1);
+    region.focus();
+    expect(region).toHaveFocus();
+
+    rerender(<TablaDatos {...base} />);
+    expect(region.style.maxHeight).toBe('');
+    expect(within(region).getAllByRole('row')).toHaveLength(filas.length + 1);
+  });
+
   it('solicita orden con teclado, refleja aria-sort y no ordena los datos recibidos', async () => {
     const usuario = userEvent.setup();
     const cambiar = vi.fn();
