@@ -28,9 +28,7 @@ function Ubicacion() {
 function montar(ruta = '/programacion') {
   return render(
     <MantineProvider theme={tema}>
-      <MemoryRouter
-        initialEntries={[ruta]}
-      >
+      <MemoryRouter initialEntries={[ruta]}>
         <PaginaProgramacion />
         <Ubicacion />
       </MemoryRouter>
@@ -196,52 +194,26 @@ it('sincroniza filtros y KPI con la URL usando hoy del servidor y conserva el ta
   ).toBe(true);
 });
 
-it('genera una sola prueba ante doble clic, conserva filtros y refresca la cola tras el resultado', async () => {
-  const usuario = userEvent.setup();
-  let resolver!: (respuesta: unknown) => void;
-  publicar.mockImplementation(
-    () =>
-      new Promise((r) => {
-        resolver = r;
-      }),
-  );
+it('no ofrece generación ni personalización de pedidos en la cola', async () => {
   montar('/programacion?tipoIntento=REINTENTOS');
   await screen.findByText('TRK-78900');
-  await usuario.dblClick(screen.getByRole('button', { name: 'Generar pedido de prueba' }));
-  expect(publicar).toHaveBeenCalledTimes(1);
-  expect(publicar).toHaveBeenCalledWith('/api/v1/despachos/simulaciones', {});
-  await act(async () => resolver({ data: creacionPrueba }));
-  await waitFor(() =>
-    expect(notificar).toHaveBeenCalledWith(
-      expect.objectContaining({ tipo: 'exito', mensaje: expect.stringContaining('DSP-SIM-0001') }),
-    ),
-  );
+  expect(screen.queryByRole('button', { name: /pedido de prueba/i })).not.toBeInTheDocument();
+  expect(publicar).not.toHaveBeenCalled();
   expect(screen.getByTestId('url')).toHaveTextContent('tipoIntento=REINTENTOS');
-  expect(await screen.findByText(/Puede quedar fuera de los filtros/)).toBeVisible();
 });
 
-it('valida la simulación personalizada y no confunde generar con asignar', async () => {
+it('la cola vacía permite releer sin crear pedidos', async () => {
   const usuario = userEvent.setup();
+  pagina.contenido = [];
+  pagina.totalElementos = 0;
+  pagina.totalPaginas = 0;
   montar();
-  await screen.findByText('TRK-78900');
-  await usuario.click(screen.getByRole('button', { name: 'Personalizar pedido de prueba' }));
-  const modal = within(screen.getByRole('dialog'));
-  const peso = modal.getByRole('textbox', { name: 'Peso (kg)' });
-  await usuario.clear(peso);
-  await usuario.type(peso, '0');
-  await usuario.click(modal.getByRole('button', { name: 'Generar' }));
+  await screen.findByText('No hay despachos pendientes de asignación');
+  expect(screen.queryByRole('button', { name: /pedido de prueba/i })).not.toBeInTheDocument();
+  const lecturas = obtener.mock.calls.length;
+  await usuario.click(screen.getByRole('button', { name: 'Reintentar consulta' }));
+  await waitFor(() => expect(obtener.mock.calls.length).toBeGreaterThan(lecturas));
   expect(publicar).not.toHaveBeenCalled();
-  await usuario.clear(peso);
-  await usuario.type(peso, '12.5');
-  await usuario.click(modal.getByRole('button', { name: 'Generar' }));
-  await waitFor(() =>
-    expect(publicar).toHaveBeenCalledWith('/api/v1/despachos/simulaciones', {
-      pesoKg: 12.5,
-      volumenM3: 0.025,
-      observaciones: '',
-    }),
-  );
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 
 it('prioriza la zona, bloquea las tres dimensiones y confirma con las identidades públicas correctas una sola vez', async () => {
@@ -451,21 +423,6 @@ it('distingue falta de coincidencias, vacío y error y rechaza URL inválida ant
   expect(screen.queryByText('No hay despachos pendientes de asignación')).not.toBeInTheDocument();
 });
 
-it('no duplica una simulación con respuesta perdida y exige consultar antes de habilitar otro envío', async () => {
-  const usuario = userEvent.setup();
-  publicar.mockRejectedValue(new Error('Respuesta perdida'));
-  montar();
-  await screen.findByText('TRK-78900');
-  await usuario.click(screen.getByRole('button', { name: 'Generar pedido de prueba' }));
-  await screen.findByText('No se pudo confirmar la generación');
-  expect(screen.getByRole('button', { name: 'Generar pedido de prueba' })).toBeDisabled();
-  await usuario.click(screen.getByRole('button', { name: 'Consultar cola' }));
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Generar pedido de prueba' })).toBeEnabled(),
-  );
-  expect(publicar).toHaveBeenCalledTimes(1);
-});
-
 it('descarta una mutación de la sesión anterior y sus notificaciones', async () => {
   const usuario = userEvent.setup();
   let resolver!: (respuesta: unknown) => void;
@@ -477,10 +434,22 @@ it('descarta una mutación de la sesión anterior y sus notificaciones', async (
   );
   montar();
   await screen.findByText('TRK-78900');
-  await usuario.click(screen.getByRole('button', { name: 'Generar pedido de prueba' }));
+  await usuario.click(screen.getAllByRole('button', { name: 'Asignar' })[0]);
+  await usuario.click(await screen.findByRole('radio', { name: 'Juan de la zona' }));
+  await usuario.click(screen.getByRole('button', { name: 'Confirmar asignación' }));
   await act(async () => window.dispatchEvent(new Event('despacho:sesion')));
   await screen.findByText('TRK-78900');
-  await act(async () => resolver({ data: creacionPrueba }));
+  await act(async () =>
+    resolver({
+      data: {
+        idDespacho: 'despacho-0',
+        estado: 'ASIGNADO',
+        idRepartidor: 'rep-centro',
+        idJornada: 'jor-1',
+        posicionSecuencia: 4,
+      },
+    }),
+  );
   expect(notificar).not.toHaveBeenCalled();
 });
 

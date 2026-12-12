@@ -12,27 +12,23 @@ import clases from './Programacion.module.css';
 export function TablaCola({
   pagina,
   estado,
-  nuevo,
   bloqueada,
   alAsignar,
   alAdelantar,
   alVerDetalle,
   alCambiarPagina,
   alCambiarTamano,
-  alGenerar,
   alLimpiar,
   alReintentar,
 }: {
   pagina: PaginaPendientes | null;
   estado: EstadoConsulta;
-  nuevo: string | null;
   bloqueada: boolean;
   alAsignar: (d: Pendiente) => void;
   alAdelantar: (d: Pendiente) => void;
   alVerDetalle: (d: Pendiente) => void;
   alCambiarPagina: (p: number) => void;
   alCambiarTamano: (t: number) => void;
-  alGenerar: () => void;
   alLimpiar: () => void;
   alReintentar: () => void;
 }) {
@@ -50,7 +46,6 @@ export function TablaCola({
               <BadgeEstado contexto="etiqueta" valor="SIMULADO" size="sm" />
             </span>
           )}
-          {d.idDespacho === nuevo && <BadgeEstado contexto="etiqueta" valor="NUEVO" size="sm" />}
         </Stack>
       ),
     },
@@ -178,9 +173,6 @@ export function TablaCola({
       }
       alCambiarPagina={alCambiarPagina}
       alCambiarTamano={alCambiarTamano}
-      estiloFila={(d) =>
-        d.idDespacho === nuevo ? { backgroundColor: 'var(--ia-color-info-background)' } : {}
-      }
       renderizarAcciones={(d) => (
         <Stack gap="xs" w={116}>
           <Button
@@ -237,17 +229,10 @@ export function TablaCola({
           }
           accion={{
             id: 'accion',
-            etiqueta:
-              estado === 'vacio'
-                ? 'Generar pedido de prueba'
-                : estado === 'sinResultados'
-                  ? 'Limpiar filtros'
-                  : 'Reintentar consulta',
+            etiqueta: estado === 'sinResultados' ? 'Limpiar filtros' : 'Reintentar consulta',
             disabled: bloqueada,
           }}
-          alAccionar={
-            estado === 'vacio' ? alGenerar : estado === 'sinResultados' ? alLimpiar : alReintentar
-          }
+          alAccionar={estado === 'sinResultados' ? alLimpiar : alReintentar}
         />
       )}
     />

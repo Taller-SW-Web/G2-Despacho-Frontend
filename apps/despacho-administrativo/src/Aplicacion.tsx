@@ -114,106 +114,110 @@ export function Aplicacion() {
   }
 
   return (
-    <ShellAdministrativo
-      destinos={secciones.map(({ ruta, titulo, Icono }) => ({
-        id: ruta,
-        ruta,
-        etiqueta: titulo,
-        icono: <Icono size={24} aria-hidden="true" />,
-      }))}
-      usuario={
-        sesion.modoDemo
-          ? { nombre: 'Demostración', etiquetaPerfil: 'Gestor de despacho' }
-          : {
-              nombre: sesion.sesion?.usuario.nombreCompleto ?? 'Sesión de prueba',
-              etiquetaPerfil: 'Gestor de despacho',
-            }
-      }
-      logoUrl=""
-      rutaInicio="/"
-      alCerrarSesion={() => {
-        sesion.guardarToken(null);
-        void sesion.gestor.cerrar();
-        navegar('/acceso', { replace: true });
-      }}
-      destinoActivo={
-        ubicacion.pathname.startsWith('/distritos')
-          ? '/zonas'
-          : (secciones.find(({ ruta }) => ubicacion.pathname.startsWith(ruta))?.ruta ?? null)
-      }
-      alNavegar={(_, ruta) => navegar(ruta)}
-    >
-      {sesion.sesion && !sesion.modoDemo && <PasswordDespacho cambio />}
-      {import.meta.env.DEV && (
-        <Box
-          component="aside"
-          className={clases.herramientasDesarrollo}
-          aria-label="Herramientas de desarrollo"
+    <PasswordDespacho cambio>
+      {(abrirPassword) => (
+        <ShellAdministrativo
+          destinos={secciones.map(({ ruta, titulo, Icono }) => ({
+            id: ruta,
+            ruta,
+            etiqueta: titulo,
+            icono: <Icono size={24} aria-hidden="true" />,
+          }))}
+          usuario={
+            sesion.modoDemo
+              ? { nombre: 'Demostración', etiquetaPerfil: 'Gestor de despacho' }
+              : {
+                  nombre: sesion.sesion?.usuario.nombreCompleto ?? 'Sesión de prueba',
+                  etiquetaPerfil: 'Gestor de despacho',
+                }
+          }
+          logoUrl=""
+          rutaInicio="/"
+          alCerrarSesion={() => {
+            sesion.guardarToken(null);
+            void sesion.gestor.cerrar();
+            navegar('/acceso', { replace: true });
+          }}
+          destinoActivo={
+            ubicacion.pathname.startsWith('/distritos')
+              ? '/zonas'
+              : (secciones.find(({ ruta }) => ubicacion.pathname.startsWith(ruta))?.ruta ?? null)
+          }
+          alNavegar={(_, ruta) => navegar(ruta)}
+          alCambiarContrasena={sesion.sesion && !sesion.modoDemo ? abrirPassword : undefined}
         >
-          <Text size="xs" c="dimmed">
-            Entorno local
-          </Text>
-          <Anchor component={Link} to="/desarrollo/f01" size="xs" c="orange.8">
-            Preparar sesión de prueba
-          </Anchor>
-          <Anchor href="/ejemplos/componentes-compartidos.html" size="xs" c="orange.8">
-            Ver componentes compartidos
-          </Anchor>
-        </Box>
+          {import.meta.env.DEV && (
+            <Box
+              component="aside"
+              className={clases.herramientasDesarrollo}
+              aria-label="Herramientas de desarrollo"
+            >
+              <Text size="xs" c="dimmed">
+                Entorno local
+              </Text>
+              <Anchor component={Link} to="/desarrollo/f01" size="xs" c="orange.8">
+                Preparar sesión de prueba
+              </Anchor>
+              <Anchor href="/ejemplos/componentes-compartidos.html" size="xs" c="orange.8">
+                Ver componentes compartidos
+              </Anchor>
+            </Box>
+          )}
+          <Routes>
+            {ProbadorF01 && (
+              <Route
+                path="/desarrollo/f01"
+                element={
+                  <Suspense fallback={<Loader />}>
+                    <ProbadorF01 />
+                  </Suspense>
+                }
+              />
+            )}
+            <Route path="/" element={<Navigate to="/zonas" replace />} />
+            <Route path="/zonas" element={<PaginaZonas />} />
+            <Route path="/distritos" element={<PaginaDistritos />} />
+            <Route path="/distritos/nuevo" element={<PaginaDistritos />} />
+            <Route path="/distritos/:id/editar" element={<PaginaDistritos />} />
+            <Route path="/zonas/nueva" element={<FormularioZona />} />
+            <Route path="/zonas/:id/editar" element={<FormularioZona />} />
+            <Route path="/zonas/:id/tarifas" element={<PanelTarifa />} />
+            <Route
+              path="/entregas-fallidas"
+              element={
+                <PaginaEntregasFallidas
+                  alVerDetalle={(entrega, consulta) => {
+                    const parametros = new URLSearchParams({
+                      origen: consulta,
+                      incidencia: entrega.idIncidencia,
+                    });
+                    navegar(
+                      `/entregas-fallidas/${encodeURIComponent(entrega.idDespacho)}?${parametros}`,
+                    );
+                  }}
+                />
+              }
+            />
+            <Route path="/entregas-fallidas/:idDespacho" element={<PaginaDetalleIncidencia />} />
+            <Route path="/repartidores" element={<PaginaRepartidores />} />
+            <Route path="/furgonetas" element={<PaginaFurgonetas />} />
+            <Route path="/jornadas" element={<PaginaJornadas />} />
+            <Route path="/monitoreo" element={<Navigate to="/jornadas" replace />} />
+            <Route path="/flota/*" element={<Navigate to="/repartidores" replace />} />
+            <Route path="/programacion" element={<PaginaProgramacion />} />
+            <Route
+              path="*"
+              element={
+                <PaginaPendiente
+                  titulo="Página no encontrada"
+                  descripcion="La ruta solicitada no existe."
+                  endpoint="—"
+                />
+              }
+            />
+          </Routes>
+        </ShellAdministrativo>
       )}
-      <Routes>
-        {ProbadorF01 && (
-          <Route
-            path="/desarrollo/f01"
-            element={
-              <Suspense fallback={<Loader />}>
-                <ProbadorF01 />
-              </Suspense>
-            }
-          />
-        )}
-        <Route path="/" element={<Navigate to="/zonas" replace />} />
-        <Route path="/zonas" element={<PaginaZonas />} />
-        <Route path="/distritos" element={<PaginaDistritos />} />
-        <Route path="/distritos/nuevo" element={<PaginaDistritos />} />
-        <Route path="/distritos/:id/editar" element={<PaginaDistritos />} />
-        <Route path="/zonas/nueva" element={<FormularioZona />} />
-        <Route path="/zonas/:id/editar" element={<FormularioZona />} />
-        <Route path="/zonas/:id/tarifas" element={<PanelTarifa />} />
-        <Route
-          path="/entregas-fallidas"
-          element={
-            <PaginaEntregasFallidas
-              alVerDetalle={(entrega, consulta) => {
-                const parametros = new URLSearchParams({
-                  origen: consulta,
-                  incidencia: entrega.idIncidencia,
-                });
-                navegar(
-                  `/entregas-fallidas/${encodeURIComponent(entrega.idDespacho)}?${parametros}`,
-                );
-              }}
-            />
-          }
-        />
-        <Route path="/entregas-fallidas/:idDespacho" element={<PaginaDetalleIncidencia />} />
-        <Route path="/repartidores" element={<PaginaRepartidores />} />
-        <Route path="/furgonetas" element={<PaginaFurgonetas />} />
-        <Route path="/jornadas" element={<PaginaJornadas />} />
-        <Route path="/monitoreo" element={<Navigate to="/jornadas" replace />} />
-        <Route path="/flota/*" element={<Navigate to="/repartidores" replace />} />
-        <Route path="/programacion" element={<PaginaProgramacion />} />
-        <Route
-          path="*"
-          element={
-            <PaginaPendiente
-              titulo="Página no encontrada"
-              descripcion="La ruta solicitada no existe."
-              endpoint="—"
-            />
-          }
-        />
-      </Routes>
-    </ShellAdministrativo>
+    </PasswordDespacho>
   );
 }
